@@ -85,8 +85,14 @@ class StaffVisualizer {
     // Ноты должны быть друг над другом (интервал звучит одновременно)
     const noteX = 150;
     
-    this.drawNote(svg, noteX, note1Data.y + staffTop, note1Data, 'var(--tg-theme-link-color)');
-    this.drawNote(svg, noteX, note2Data.y + staffTop, note2Data, 'var(--tg-theme-button-color)');
+    // Нижняя нота - штиль вниз, верхняя - штиль вверх
+    const lowerNote = note1Data.y > note2Data.y ? note1Data : note2Data;
+    const upperNote = note1Data.y > note2Data.y ? note2Data : note1Data;
+    const lowerColor = note1Data.y > note2Data.y ? 'var(--tg-theme-link-color)' : 'var(--tg-theme-button-color)';
+    const upperColor = note1Data.y > note2Data.y ? 'var(--tg-theme-button-color)' : 'var(--tg-theme-link-color)';
+    
+    this.drawNote(svg, noteX, lowerNote.y + staffTop, lowerNote, lowerColor, 'down');
+    this.drawNote(svg, noteX, upperNote.y + staffTop, upperNote, upperColor, 'up');
     
     svg.appendChild(staffGroup);
     
@@ -106,9 +112,9 @@ class StaffVisualizer {
     const finalPosition = noteData.position + octaveOffset;
     
     // Calculate Y position relative to staff top
-    // Position 0 = bottom line, position 4 = top line
-    // Each step (line or space) is 6 pixels
-    const y = 48 - (finalPosition * 6); // 48 = position of bottom line relative to staff top
+    // Position 0 = bottom line (E4), position 4 = top line (F5)
+    // Each step (line or space) is 12 pixels
+    const y = 48 - (finalPosition * 12); // 48 = position of bottom line relative to staff top
     
     return {
       y: y,
@@ -120,7 +126,7 @@ class StaffVisualizer {
     };
   }
 
-  drawNote(svg, x, y, noteData, color) {
+  drawNote(svg, x, y, noteData, color, stemDirection = null) {
     const noteGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     
     // Draw ledger lines if needed
@@ -133,7 +139,7 @@ class StaffVisualizer {
             const ledger = document.createElementNS('http://www.w3.org/2000/svg', 'line');
             ledger.setAttribute('x1', x - 12);
             ledger.setAttribute('x2', x + 12);
-            const ledgerY = staffTop + 48 - (pos * 6); // Same formula as note position
+            const ledgerY = staffTop + 48 - (pos * 12); // Same formula as note position
             ledger.setAttribute('y1', ledgerY);
             ledger.setAttribute('y2', ledgerY);
             ledger.setAttribute('stroke', 'currentColor');
@@ -151,7 +157,7 @@ class StaffVisualizer {
             const ledger = document.createElementNS('http://www.w3.org/2000/svg', 'line');
             ledger.setAttribute('x1', x - 12);
             ledger.setAttribute('x2', x + 12);
-            const ledgerY = staffTop + 48 - (pos * 6); // Same formula as note position
+            const ledgerY = staffTop + 48 - (pos * 12); // Same formula as note position
             ledger.setAttribute('y1', ledgerY);
             ledger.setAttribute('y2', ledgerY);
             ledger.setAttribute('stroke', 'currentColor');
@@ -173,7 +179,8 @@ class StaffVisualizer {
     noteGroup.appendChild(noteHead);
     
     const stem = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    const stemUp = noteData.position < 2; // Middle line is position 2
+    // Если направление задано явно, используем его, иначе определяем по позиции
+    const stemUp = stemDirection ? (stemDirection === 'up') : (noteData.position < 2);
     stem.setAttribute('x1', stemUp ? x + 5 : x - 5);
     stem.setAttribute('x2', stemUp ? x + 5 : x - 5);
     stem.setAttribute('y1', y);
