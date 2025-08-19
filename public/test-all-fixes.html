@@ -79,7 +79,7 @@
         </div>
         
         <div class="interval-test">
-            <div class="interval-label">Уменьшенная квинта B → F разрешается в C → E</div>
+            <div class="interval-label">Уменьшенная квинта F# → C разрешается в G → B</div>
             <div id="test-dim5-resolution"></div>
         </div>
     </div>
@@ -114,14 +114,14 @@
         );
         
         // 4. Разрешение тритонов
-        // C4-F#4 разрешается в B3-G4 (нижняя нота идет вниз)
+        // C4-F#4 разрешается в B3-G4 (увеличенная кварта, голоса расходятся)
         document.getElementById('test-aug4-resolution').appendChild(
             viz.createStaffWithResolution('C', 'F#', 'B', 'G', 4, 4)
         );
         
-        // B4-F5 разрешается в C5-E5 (нижняя нота идет вверх)
+        // F#4-C5 разрешается в G4-B4 (уменьшенная квинта, голоса сходятся)
         document.getElementById('test-dim5-resolution').appendChild(
-            viz.createStaffWithResolution('B', 'F', 'C', 'E', 4, 5)
+            viz.createStaffWithResolution('F#', 'C', 'G', 'B', 4, 5)
         );
     </script>
 </body>
