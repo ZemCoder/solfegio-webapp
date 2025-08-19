@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест всех исправлений</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+        h2 {
+            margin-bottom: 20px;
+            color: var(--tg-theme-link-color);
+        }
+        .interval-test {
+            margin: 20px 0;
+        }
+        .interval-label {
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Тест всех исправлений визуализации</h1>
+    
+    <div class="test-section">
+        <h2>1. Секунды (ноты сдвинуты по горизонтали)</h2>
+        
+        <div class="interval-test">
+            <div class="interval-label">Малая секунда (C4 → Db4)</div>
+            <div id="test-m2"></div>
+        </div>
+        
+        <div class="interval-test">
+            <div class="interval-label">Большая секунда (E4 → F#4)</div>
+            <div id="test-M2"></div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. Проверка добавочных линеек</h2>
+        
+        <div class="interval-test">
+            <div class="interval-label">D4 → G5 (D4 не должна иметь добавочной линейки)</div>
+            <div id="test-D4-G5"></div>
+        </div>
+        
+        <div class="interval-test">
+            <div class="interval-label">C4 → C5 (только C4 с добавочной линейкой)</div>
+            <div id="test-C4-C5"></div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Знаки альтерации</h2>
+        
+        <div class="interval-test">
+            <div class="interval-label">F# → Bb (проверка выравнивания знаков)</div>
+            <div id="test-sharp-flat"></div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. Разрешение тритона</h2>
+        
+        <div class="interval-test">
+            <div class="interval-label">Увеличенная кварта C → F# разрешается в B → G</div>
+            <div id="test-aug4-resolution"></div>
+        </div>
+        
+        <div class="interval-test">
+            <div class="interval-label">Уменьшенная квинта B → F разрешается в C → E</div>
+            <div id="test-dim5-resolution"></div>
+        </div>
+    </div>
+
+    <script src="intervals-data.js"></script>
+    <script src="staff-visualizer.js"></script>
+    <script>
+        // Тесты
+        const viz = window.staffVisualizer;
+        
+        // 1. Секунды
+        document.getElementById('test-m2').appendChild(
+            viz.createStaffSVG('C', 'Db', 4, 4)
+        );
+        
+        document.getElementById('test-M2').appendChild(
+            viz.createStaffSVG('E', 'F#', 4, 4)
+        );
+        
+        // 2. Добавочные линейки
+        document.getElementById('test-D4-G5').appendChild(
+            viz.createStaffSVG('D', 'G', 4, 5)
+        );
+        
+        document.getElementById('test-C4-C5').appendChild(
+            viz.createStaffSVG('C', 'C', 4, 5)
+        );
+        
+        // 3. Знаки альтерации
+        document.getElementById('test-sharp-flat').appendChild(
+            viz.createStaffSVG('F#', 'Bb', 4, 4)
+        );
+        
+        // 4. Разрешение тритонов
+        document.getElementById('test-aug4-resolution').appendChild(
+            viz.createStaffWithResolution('C', 'F#', 'B', 'G', 4, 4)
+        );
+        
+        document.getElementById('test-dim5-resolution').appendChild(
+            viz.createStaffWithResolution('B', 'F', 'C', 'E', 4, 5)
+        );
+    </script>
+</body>
+</html>

@@ -30,6 +30,86 @@ class StaffVisualizer {
     };
   }
 
+  createStaffWithResolution(tritone1, tritone2, resolution1, resolution2, octave1 = 4, octave2 = null) {
+    // Создаем увеличенный SVG для двух аккордов
+    const width = 400;
+    const height = 150;
+    const staffTop = 40;
+    const lineSpacing = 12;
+    
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', width);
+    svg.setAttribute('height', height);
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    
+    const staffGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    
+    // Рисуем линейки стана
+    for (let i = 0; i < 5; i++) {
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', 20);
+      line.setAttribute('x2', width - 20);
+      line.setAttribute('y1', staffTop + i * lineSpacing);
+      line.setAttribute('y2', staffTop + i * lineSpacing);
+      line.setAttribute('stroke', 'currentColor');
+      line.setAttribute('stroke-width', 1);
+      line.setAttribute('opacity', 0.8);
+      staffGroup.appendChild(line);
+    }
+    
+    // Скрипичный ключ
+    const clef = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    clef.setAttribute('x', 30);
+    clef.setAttribute('y', staffTop + lineSpacing * 3);
+    clef.setAttribute('font-size', '40');
+    clef.setAttribute('font-family', 'serif');
+    clef.setAttribute('fill', 'currentColor');
+    clef.textContent = '𝄞';
+    staffGroup.appendChild(clef);
+    
+    svg.appendChild(staffGroup);
+    
+    // Рисуем тритон (слева)
+    const tritoneX = 120;
+    const tritone1Data = this.getNotePosition(tritone1, octave1);
+    const tritone2Data = this.getNotePosition(tritone2, octave2 || octave1);
+    
+    const lowerTritone = tritone1Data.y > tritone2Data.y ? tritone1Data : tritone2Data;
+    const upperTritone = tritone1Data.y > tritone2Data.y ? tritone2Data : tritone1Data;
+    
+    this.drawNote(svg, tritoneX, lowerTritone.y + staffTop, lowerTritone, '#ff9800', 'down');
+    this.drawNote(svg, tritoneX, upperTritone.y + staffTop, upperTritone, '#ff9800', 'up');
+    
+    // Стрелка
+    const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    arrow.setAttribute('d', `M ${tritoneX + 30} ${staffTop + 30} L ${tritoneX + 60} ${staffTop + 30} L ${tritoneX + 55} ${staffTop + 25} M ${tritoneX + 60} ${staffTop + 30} L ${tritoneX + 55} ${staffTop + 35}`);
+    arrow.setAttribute('stroke', 'currentColor');
+    arrow.setAttribute('stroke-width', 2);
+    arrow.setAttribute('fill', 'none');
+    arrow.setAttribute('opacity', 0.6);
+    svg.appendChild(arrow);
+    
+    // Рисуем разрешение (справа)
+    const resolutionX = 250;
+    const resolution1Data = this.getNotePosition(resolution1, octave1);
+    const resolution2Data = this.getNotePosition(resolution2, octave2 || octave1);
+    
+    const lowerRes = resolution1Data.y > resolution2Data.y ? resolution1Data : resolution2Data;
+    const upperRes = resolution1Data.y > resolution2Data.y ? resolution2Data : resolution1Data;
+    
+    // Проверяем, является ли разрешение секундой
+    const resPositionDiff = Math.abs(upperRes.position - lowerRes.position);
+    const isResSecond = Math.abs(resPositionDiff - 0.5) < 0.01;
+    
+    const lowerResX = resolutionX;
+    const upperResX = isResSecond ? resolutionX + 8 : resolutionX;
+    
+    this.drawNote(svg, lowerResX, lowerRes.y + staffTop, lowerRes, '#4caf50', 'down');
+    this.drawNote(svg, upperResX, upperRes.y + staffTop, upperRes, '#4caf50', 'up');
+    
+    return svg;
+  }
+
   createStaffSVG(note1, note2, octave1 = 4, octave2 = null) {
     // If octave2 is not provided, calculate it based on the interval
     if (octave2 === null) {
@@ -82,17 +162,26 @@ class StaffVisualizer {
     const note1Data = this.getNotePosition(note1, octave1);
     const note2Data = this.getNotePosition(note2, octave2);
     
-    // Ноты должны быть друг над другом (интервал звучит одновременно)
+    // Базовая X позиция для нот
     const noteX = 150;
     
-    // Нижняя нота - штиль вниз, верхняя - штиль вверх
+    // Определяем какая нота выше, какая ниже
     const lowerNote = note1Data.y > note2Data.y ? note1Data : note2Data;
     const upperNote = note1Data.y > note2Data.y ? note2Data : note1Data;
     const lowerColor = note1Data.y > note2Data.y ? 'var(--tg-theme-link-color)' : 'var(--tg-theme-button-color)';
     const upperColor = note1Data.y > note2Data.y ? 'var(--tg-theme-button-color)' : 'var(--tg-theme-link-color)';
     
-    this.drawNote(svg, noteX, lowerNote.y + staffTop, lowerNote, lowerColor, 'down');
-    this.drawNote(svg, noteX, upperNote.y + staffTop, upperNote, upperColor, 'up');
+    // Проверяем, является ли интервал секундой (расстояние между позициями = 0.5)
+    const positionDiff = Math.abs(upperNote.position - lowerNote.position);
+    const isSecond = Math.abs(positionDiff - 0.5) < 0.01;
+    
+    // Если секунда, сдвигаем верхнюю ноту вправо
+    const lowerNoteX = noteX;
+    const upperNoteX = isSecond ? noteX + 8 : noteX;
+    
+    // Нижняя нота - штиль вниз, верхняя - штиль вверх
+    this.drawNote(svg, lowerNoteX, lowerNote.y + staffTop, lowerNote, lowerColor, 'down');
+    this.drawNote(svg, upperNoteX, upperNote.y + staffTop, upperNote, upperColor, 'up');
     
     svg.appendChild(staffGroup);
     
@@ -119,7 +208,8 @@ class StaffVisualizer {
     return {
       y: y,
       position: finalPosition,
-      needsLedger: finalPosition < 0 || finalPosition > 4,
+      // Добавочные линейки нужны только для нот на линейках вне стана (целые числа < 0 или > 4)
+      needsLedger: (Math.abs(finalPosition % 1) < 0.01) && (finalPosition < 0 || finalPosition > 4),
       sharp: noteData.sharp,
       flat: noteData.flat,
       note: baseNote
@@ -191,20 +281,22 @@ class StaffVisualizer {
     
     if (noteData.sharp) {
       const sharp = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      sharp.setAttribute('x', x - 15);
-      sharp.setAttribute('y', y + 5);
-      sharp.setAttribute('font-size', '18');
+      sharp.setAttribute('x', x - 18);
+      sharp.setAttribute('y', y + 3); // Центрирование по Y относительно головки ноты
+      sharp.setAttribute('font-size', '16');
       sharp.setAttribute('fill', 'currentColor');
+      sharp.setAttribute('text-anchor', 'middle');
       sharp.textContent = '♯';
       noteGroup.appendChild(sharp);
     }
     
     if (noteData.flat) {
       const flat = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      flat.setAttribute('x', x - 15);
-      flat.setAttribute('y', y + 5);
-      flat.setAttribute('font-size', '18');
+      flat.setAttribute('x', x - 18);
+      flat.setAttribute('y', y + 3); // Центрирование по Y относительно головки ноты
+      flat.setAttribute('font-size', '16');
       flat.setAttribute('fill', 'currentColor');
+      flat.setAttribute('text-anchor', 'middle');
       flat.textContent = '♭';
       noteGroup.appendChild(flat);
     }
