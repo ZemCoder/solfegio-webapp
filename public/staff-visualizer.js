@@ -1,29 +1,31 @@
 class StaffVisualizer {
   constructor() {
+    // Note positions on treble clef staff (C4 = middle C)
+    // Line 0 = bottom line (E4), spaces and lines go up from there
     this.notePositions = {
-      'C': { line: 0, ledger: true },
-      'C#': { line: 0, ledger: true, sharp: true },
-      'Db': { line: 1, flat: true },
-      'D': { line: 1 },
-      'D#': { line: 1, sharp: true },
-      'Eb': { line: 2, flat: true },
-      'E': { line: 2 },
-      'F': { line: 3 },
-      'F#': { line: 3, sharp: true },
-      'Gb': { line: 4, flat: true },
-      'G': { line: 4 },
-      'G#': { line: 4, sharp: true },
-      'Ab': { line: 5, flat: true },
-      'A': { line: 5 },
-      'A#': { line: 5, sharp: true },
-      'Bb': { line: 6, flat: true },
-      'B': { line: 6 },
+      'C': { position: -2 },  // Below staff with ledger line
+      'C#': { position: -2, sharp: true },
+      'Db': { position: -1, flat: true },
+      'D': { position: -1 },  // Below staff
+      'D#': { position: -1, sharp: true },
+      'Eb': { position: 0, flat: true },
+      'E': { position: 0 },   // First line
+      'F': { position: 0.5 }, // First space
+      'F#': { position: 0.5, sharp: true },
+      'Gb': { position: 1, flat: true },
+      'G': { position: 1 },   // Second line
+      'G#': { position: 1, sharp: true },
+      'Ab': { position: 1.5, flat: true },
+      'A': { position: 1.5 }, // Second space
+      'A#': { position: 1.5, sharp: true },
+      'Bb': { position: 2, flat: true },
+      'B': { position: 2 },   // Third line
     };
     
     this.octaveOffsets = {
-      3: -7,
-      4: 0,
-      5: 7
+      3: -3.5,  // One octave below
+      4: 0,     // Middle octave (C4 = middle C)
+      5: 3.5    // One octave above
     };
   }
 
@@ -80,22 +82,24 @@ class StaffVisualizer {
     const baseNote = note.replace(/\d/, '');
     const noteOctave = note.match(/\d/) ? parseInt(note.match(/\d/)[0]) : octave;
     
-    let position = this.notePositions[baseNote];
-    if (!position) {
-      position = this.notePositions[baseNote[0]];
+    let noteData = this.notePositions[baseNote];
+    if (!noteData) {
+      noteData = this.notePositions[baseNote[0]];
     }
     
     const octaveOffset = this.octaveOffsets[noteOctave] || 0;
-    const finalLine = position.line + octaveOffset;
+    const finalPosition = noteData.position + octaveOffset;
     
-    const y = 88 - (finalLine * 6);
+    // Calculate Y position: bottom line (E4) is at y=88
+    // Each line/space is 12 pixels apart
+    const y = 88 - (finalPosition * 12);
     
     return {
       y: y,
-      line: finalLine,
-      ledger: finalLine < 0 || finalLine > 8,
-      sharp: position.sharp,
-      flat: position.flat,
+      position: finalPosition,
+      needsLedger: finalPosition < 0 || finalPosition > 4,
+      sharp: noteData.sharp,
+      flat: noteData.flat,
       note: baseNote
     };
   }
@@ -103,15 +107,17 @@ class StaffVisualizer {
   drawNote(svg, x, y, noteData, color) {
     const noteGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     
-    if (noteData.ledger) {
-      if (noteData.line <= 0) {
-        for (let i = 0; i >= noteData.line; i -= 2) {
-          if (i <= 0) {
+    // Draw ledger lines if needed
+    if (noteData.needsLedger) {
+      // Below staff (C4 and below)
+      if (noteData.position < 0) {
+        for (let pos = -1; pos >= Math.floor(noteData.position); pos--) {
+          if (pos % 1 === 0) { // Only on line positions
             const ledger = document.createElementNS('http://www.w3.org/2000/svg', 'line');
             ledger.setAttribute('x1', x - 12);
             ledger.setAttribute('x2', x + 12);
-            ledger.setAttribute('y1', 88 - i * 6);
-            ledger.setAttribute('y2', 88 - i * 6);
+            ledger.setAttribute('y1', 88 - (pos * 12));
+            ledger.setAttribute('y2', 88 - (pos * 12));
             ledger.setAttribute('stroke', 'currentColor');
             ledger.setAttribute('stroke-width', 1);
             ledger.setAttribute('opacity', 0.6);
@@ -120,17 +126,20 @@ class StaffVisualizer {
         }
       }
       
-      if (noteData.line >= 10) {
-        for (let i = 10; i <= noteData.line; i += 2) {
-          const ledger = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-          ledger.setAttribute('x1', x - 12);
-          ledger.setAttribute('x2', x + 12);
-          ledger.setAttribute('y1', 88 - i * 6);
-          ledger.setAttribute('y2', 88 - i * 6);
-          ledger.setAttribute('stroke', 'currentColor');
-          ledger.setAttribute('stroke-width', 1);
-          ledger.setAttribute('opacity', 0.6);
-          noteGroup.appendChild(ledger);
+      // Above staff (high notes)
+      if (noteData.position > 4) {
+        for (let pos = 5; pos <= Math.ceil(noteData.position); pos++) {
+          if (pos % 1 === 0) { // Only on line positions
+            const ledger = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            ledger.setAttribute('x1', x - 12);
+            ledger.setAttribute('x2', x + 12);
+            ledger.setAttribute('y1', 88 - (pos * 12));
+            ledger.setAttribute('y2', 88 - (pos * 12));
+            ledger.setAttribute('stroke', 'currentColor');
+            ledger.setAttribute('stroke-width', 1);
+            ledger.setAttribute('opacity', 0.6);
+            noteGroup.appendChild(ledger);
+          }
         }
       }
     }
@@ -145,7 +154,7 @@ class StaffVisualizer {
     noteGroup.appendChild(noteHead);
     
     const stem = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    const stemUp = noteData.line < 4;
+    const stemUp = noteData.position < 2; // Middle line is position 2
     stem.setAttribute('x1', stemUp ? x + 5 : x - 5);
     stem.setAttribute('x2', stemUp ? x + 5 : x - 5);
     stem.setAttribute('y1', y);
@@ -177,75 +186,119 @@ class StaffVisualizer {
     svg.appendChild(noteGroup);
   }
 
-  createPianoVisualization(note1, note2) {
+  createPianoVisualization(note1, note2, octave = 4) {
     const whiteKeys = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
     const blackKeys = ['C#', 'D#', 'F#', 'G#', 'A#'];
-    const blackKeyPositions = {
-      'C#': 1, 'D#': 2, 'F#': 4, 'G#': 5, 'A#': 6
+    
+    // Calculate which notes we need to show based on the interval
+    const noteToMidi = (note) => {
+      const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      const baseNote = note.replace(/\d/, '');
+      const noteOctave = note.match(/\d/) ? parseInt(note.match(/\d/)[0]) : octave;
+      
+      // Handle flats
+      const enharmonics = {
+        'Db': 'C#', 'Eb': 'D#', 'Gb': 'F#', 'Ab': 'G#', 'Bb': 'A#'
+      };
+      const normalizedNote = enharmonics[baseNote] || baseNote;
+      
+      const noteIndex = noteNames.indexOf(normalizedNote);
+      return noteOctave * 12 + noteIndex;
     };
     
-    const width = 300;
+    const midi1 = noteToMidi(note1);
+    const midi2 = noteToMidi(note2);
+    const lowestMidi = Math.min(midi1, midi2);
+    const highestMidi = Math.max(midi1, midi2);
+    
+    // Determine octave range to show (show at least 2 octaves)
+    const startOctave = Math.floor(lowestMidi / 12);
+    const endOctave = Math.max(Math.ceil((highestMidi + 1) / 12), startOctave + 2);
+    const numOctaves = endOctave - startOctave;
+    
+    const width = numOctaves * 7 * 30; // 30px per white key
     const height = 80;
-    const whiteKeyWidth = width / 7;
+    const whiteKeyWidth = 30;
     const blackKeyWidth = whiteKeyWidth * 0.6;
     const blackKeyHeight = height * 0.6;
     
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('width', width);
+    svg.setAttribute('width', Math.min(width, 420)); // Max width
     svg.setAttribute('height', height);
     svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
     
-    const normalizeNote = (note) => {
-      const baseNote = note.replace(/\d/, '');
-      const enharmonics = {
-        'Db': 'C#', 'Eb': 'D#', 'Gb': 'F#', 'Ab': 'G#', 'Bb': 'A#'
-      };
-      return enharmonics[baseNote] || baseNote;
-    };
-    
-    const norm1 = normalizeNote(note1);
-    const norm2 = normalizeNote(note2);
-    
-    for (let i = 0; i < 7; i++) {
-      const key = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      key.setAttribute('x', i * whiteKeyWidth);
-      key.setAttribute('y', 0);
-      key.setAttribute('width', whiteKeyWidth - 2);
-      key.setAttribute('height', height);
-      key.setAttribute('fill', 'white');
-      key.setAttribute('stroke', 'currentColor');
-      key.setAttribute('stroke-width', 1);
-      
-      const keyNote = whiteKeys[i];
-      if (keyNote === norm1 || keyNote === norm2) {
-        key.setAttribute('fill', keyNote === norm1 ? 'var(--tg-theme-link-color)' : 'var(--tg-theme-button-color)');
-        key.setAttribute('opacity', 0.7);
+    // Draw white keys for all octaves
+    for (let oct = startOctave; oct < endOctave; oct++) {
+      for (let i = 0; i < 7; i++) {
+        const key = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        const xPos = (oct - startOctave) * 7 * whiteKeyWidth + i * whiteKeyWidth;
+        key.setAttribute('x', xPos);
+        key.setAttribute('y', 0);
+        key.setAttribute('width', whiteKeyWidth - 2);
+        key.setAttribute('height', height);
+        key.setAttribute('fill', 'white');
+        key.setAttribute('stroke', 'currentColor');
+        key.setAttribute('stroke-width', 1);
+        
+        // Check if this key should be highlighted
+        const keyNote = whiteKeys[i];
+        const midiOffsets = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11};
+        const keyMidi = oct * 12 + midiOffsets[keyNote];
+        
+        if (keyMidi === midi1) {
+          key.setAttribute('fill', 'var(--tg-theme-link-color)');
+          key.setAttribute('opacity', 0.7);
+        } else if (keyMidi === midi2) {
+          key.setAttribute('fill', 'var(--tg-theme-button-color)');
+          key.setAttribute('opacity', 0.7);
+        }
+        
+        svg.appendChild(key);
       }
-      
-      svg.appendChild(key);
     }
     
+    // Draw black keys for all octaves
     const blackKeyOffsets = {
-      'C#': whiteKeyWidth * 0.65,
-      'D#': whiteKeyWidth * 1.65,
-      'F#': whiteKeyWidth * 3.65,
-      'G#': whiteKeyWidth * 4.65,
-      'A#': whiteKeyWidth * 5.65
+      'C#': 0.65,
+      'D#': 1.65,
+      'F#': 3.65,
+      'G#': 4.65,
+      'A#': 5.65
     };
     
-    for (const blackKey of blackKeys) {
-      const key = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      key.setAttribute('x', blackKeyOffsets[blackKey]);
-      key.setAttribute('y', 0);
-      key.setAttribute('width', blackKeyWidth);
-      key.setAttribute('height', blackKeyHeight);
-      key.setAttribute('fill', '#333');
-      
-      if (blackKey === norm1 || blackKey === norm2) {
-        key.setAttribute('fill', blackKey === norm1 ? 'var(--tg-theme-link-color)' : 'var(--tg-theme-button-color)');
+    for (let oct = startOctave; oct < endOctave; oct++) {
+      for (const blackKey of blackKeys) {
+        const key = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        const xPos = (oct - startOctave) * 7 * whiteKeyWidth + blackKeyOffsets[blackKey] * whiteKeyWidth;
+        key.setAttribute('x', xPos);
+        key.setAttribute('y', 0);
+        key.setAttribute('width', blackKeyWidth);
+        key.setAttribute('height', blackKeyHeight);
+        key.setAttribute('fill', '#333');
+        
+        // Check if this key should be highlighted
+        const keyMidi = oct * 12 + ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].indexOf(blackKey);
+        
+        if (keyMidi === midi1) {
+          key.setAttribute('fill', 'var(--tg-theme-link-color)');
+        } else if (keyMidi === midi2) {
+          key.setAttribute('fill', 'var(--tg-theme-button-color)');
+        }
+        
+        svg.appendChild(key);
       }
-      
-      svg.appendChild(key);
+    }
+    
+    // Add octave labels
+    for (let oct = startOctave; oct < endOctave; oct++) {
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      const xPos = (oct - startOctave) * 7 * whiteKeyWidth + 10;
+      label.setAttribute('x', xPos);
+      label.setAttribute('y', height - 5);
+      label.setAttribute('font-size', '10');
+      label.setAttribute('fill', 'var(--tg-theme-hint-color)');
+      label.textContent = `C${oct}`;
+      svg.appendChild(label);
     }
     
     return svg;

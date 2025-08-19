@@ -534,7 +534,7 @@ function showNotationVisualization(note1, note2) {
         const svg = staffVisualizer.createStaffSVG(note1, note2, 4);
         vizContainer.appendChild(svg);
       } else {
-        const svg = staffVisualizer.createPianoVisualization(note1, note2);
+        const svg = staffVisualizer.createPianoVisualization(note1, note2, 4);
         vizContainer.appendChild(svg);
       }
     });
