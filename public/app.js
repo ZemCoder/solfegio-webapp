@@ -495,7 +495,19 @@ function updateScore() {
   elements.wrongCount.textContent = gameState.wrongCount;
 }
 
-function showNotationVisualization(note1, note2) {
+function showNotationVisualization(note1, note2, octave1 = 4, octave2 = null) {
+  // Use octave information from the current interval if available
+  if (gameState.currentInterval && octave2 === null) {
+    octave1 = gameState.currentInterval.baseNoteOctave || 4;
+    octave2 = gameState.currentInterval.displaySecondNote ? 
+              gameState.currentInterval.displaySecondNoteOctave : 
+              gameState.currentInterval.secondNoteOctave || 4;
+    // Use display note for tritones
+    if (gameState.currentInterval.displaySecondNote) {
+      note2 = gameState.currentInterval.displaySecondNote;
+    }
+  }
+  
   elements.notationViz.classList.remove('hidden');
   elements.notationViz.innerHTML = '';
   
@@ -520,7 +532,7 @@ function showNotationVisualization(note1, note2) {
   vizContainer.className = 'viz-content';
   
   // Show staff by default
-  const staffSVG = staffVisualizer.createStaffSVG(note1, note2, 4);
+  const staffSVG = staffVisualizer.createStaffSVG(note1, note2, octave1, octave2);
   vizContainer.appendChild(staffSVG);
   
   // Tab switching
@@ -531,10 +543,10 @@ function showNotationVisualization(note1, note2) {
       
       vizContainer.innerHTML = '';
       if (tab.dataset.view === 'staff') {
-        const svg = staffVisualizer.createStaffSVG(note1, note2, 4);
+        const svg = staffVisualizer.createStaffSVG(note1, note2, octave1, octave2);
         vizContainer.appendChild(svg);
       } else {
-        const svg = staffVisualizer.createPianoVisualization(note1, note2, 4);
+        const svg = staffVisualizer.createPianoVisualization(note1, note2, octave1, octave2);
         vizContainer.appendChild(svg);
       }
     });

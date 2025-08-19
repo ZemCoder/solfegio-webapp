@@ -619,11 +619,17 @@ function getRandomInterval(category = 'seconds_thirds', testMode = false) {
   const secondNoteIndex = (baseNoteIndex + intervalSemitones) % 12;
   const secondNoteForMidi = notes[secondNoteIndex];
   
+  // Determine if second note is in the next octave
+  const secondNoteOctaveOffset = Math.floor((baseNoteIndex + intervalSemitones) / 12);
+  
   const result = {
     interval: intervals[intervalSemitones],
     baseNote: baseNote,
+    baseNoteOctave: 4, // Default base octave
     secondNote: secondNoteForMidi,
+    secondNoteOctave: 4 + secondNoteOctaveOffset, // Add octave offset
     displaySecondNote: displayNote,
+    displaySecondNoteOctave: 4 + secondNoteOctaveOffset, // Same for display note
     baseNoteRu: allNoteNames[baseNote],
     secondNoteRu: displayNoteRu,
     semitones: intervalSemitones

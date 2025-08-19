@@ -91,16 +91,16 @@
     <script src="intervals-data.js"></script>
     <script src="staff-visualizer.js"></script>
     <script>
-        // Test different intervals
+        // Test different intervals with correct octaves
         const tests = [
-            { id: 'test-m2', note1: 'C', note2: 'Db' },
-            { id: 'test-M3', note1: 'C', note2: 'E' },
-            { id: 'test-P4', note1: 'C', note2: 'F' },
-            { id: 'test-P5', note1: 'C', note2: 'G' },
-            { id: 'test-aug4', note1: 'C', note2: 'F#' },
-            { id: 'test-dim5', note1: 'C', note2: 'Gb' },
-            { id: 'test-M6', note1: 'C', note2: 'A' },
-            { id: 'test-m7', note1: 'C', note2: 'Bb' }
+            { id: 'test-m2', note1: 'C', note2: 'Db', oct1: 4, oct2: 4 },
+            { id: 'test-M3', note1: 'C', note2: 'E', oct1: 4, oct2: 4 },
+            { id: 'test-P4', note1: 'C', note2: 'F', oct1: 4, oct2: 4 },
+            { id: 'test-P5', note1: 'C', note2: 'G', oct1: 4, oct2: 4 },
+            { id: 'test-aug4', note1: 'C', note2: 'F#', oct1: 4, oct2: 4 },
+            { id: 'test-dim5', note1: 'C', note2: 'Gb', oct1: 4, oct2: 4 },
+            { id: 'test-M6', note1: 'C', note2: 'A', oct1: 4, oct2: 4 },
+            { id: 'test-m7', note1: 'C', note2: 'Bb', oct1: 4, oct2: 4 }
         ];
         
         tests.forEach(test => {
@@ -127,7 +127,7 @@
             vizContainer.className = 'viz-content';
             
             // Show staff by default
-            const staffSVG = staffVisualizer.createStaffSVG(test.note1, test.note2, 4);
+            const staffSVG = staffVisualizer.createStaffSVG(test.note1, test.note2, test.oct1, test.oct2);
             vizContainer.appendChild(staffSVG);
             
             // Tab switching
@@ -138,10 +138,10 @@
                     
                     vizContainer.innerHTML = '';
                     if (tab.dataset.view === 'staff') {
-                        const svg = staffVisualizer.createStaffSVG(test.note1, test.note2, 4);
+                        const svg = staffVisualizer.createStaffSVG(test.note1, test.note2, test.oct1, test.oct2);
                         vizContainer.appendChild(svg);
                     } else {
-                        const svg = staffVisualizer.createPianoVisualization(test.note1, test.note2, 4);
+                        const svg = staffVisualizer.createPianoVisualization(test.note1, test.note2, test.oct1, test.oct2);
                         vizContainer.appendChild(svg);
                     }
                 });

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест октав в интервалах</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+        h2 {
+            margin-bottom: 20px;
+            color: var(--tg-theme-link-color);
+        }
+        .interval-test {
+            margin: 20px 0;
+        }
+        .interval-label {
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .note-info {
+            font-size: 12px;
+            color: var(--tg-theme-hint-color);
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Тест интервалов с переходом через октаву</h1>
+    
+    <div class="test-section">
+        <h2>Интервалы в пределах одной октавы</h2>
+        
+        <div class="interval-test">
+            <div class="interval-label">Большая секунда (C4 → D4)</div>
+            <div class="note-info">2 полутона, обе ноты в 4 октаве</div>
+            <div id="test-M2-same" class="notation-container"></div>
+        </div>
+        
+        <div class="interval-test">
+            <div class="interval-label">Чистая квинта (C4 → G4)</div>
+            <div class="note-info">7 полутонов, обе ноты в 4 октаве</div>
+            <div id="test-P5-same" class="notation-container"></div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Интервалы с переходом через октаву</h2>
+        
+        <div class="interval-test">
+            <div class="interval-label">Большая секста от G (G4 → E5)</div>
+            <div class="note-info">9 полутонов, переход в 5 октаву</div>
+            <div id="test-M6-cross" class="notation-container"></div>
+        </div>
+        
+        <div class="interval-test">
+            <div class="interval-label">Большая септима от A (A4 → G#5)</div>
+            <div class="note-info">11 полутонов, переход в 5 октаву</div>
+            <div id="test-M7-cross" class="notation-container"></div>
+        </div>
+        
+        <div class="interval-test">
+            <div class="interval-label">Октава (C4 → C5)</div>
+            <div class="note-info">12 полутонов, переход в 5 октаву</div>
+            <div id="test-P8" class="notation-container"></div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Тритоны в разных октавах</h2>
+        
+        <div class="interval-test">
+            <div class="interval-label">Увеличенная кварта (F#4 → C5)</div>
+            <div class="note-info">6 полутонов от F#, переход в 5 октаву</div>
+            <div id="test-aug4-cross" class="notation-container"></div>
+        </div>
+        
+        <div class="interval-test">
+            <div class="interval-label">Уменьшенная квинта (B4 → F5)</div>
+            <div class="note-info">6 полутонов от B, переход в 5 октаву</div>
+            <div id="test-dim5-cross" class="notation-container"></div>
+        </div>
+    </div>
+
+    <script src="intervals-data.js"></script>
+    <script src="staff-visualizer.js"></script>
+    <script>
+        // Test different intervals with correct octaves
+        const tests = [
+            // Same octave
+            { id: 'test-M2-same', note1: 'C', note2: 'D', oct1: 4, oct2: 4 },
+            { id: 'test-P5-same', note1: 'C', note2: 'G', oct1: 4, oct2: 4 },
+            
+            // Cross octave
+            { id: 'test-M6-cross', note1: 'G', note2: 'E', oct1: 4, oct2: 5 },
+            { id: 'test-M7-cross', note1: 'A', note2: 'G#', oct1: 4, oct2: 5 },
+            { id: 'test-P8', note1: 'C', note2: 'C', oct1: 4, oct2: 5 },
+            
+            // Tritones crossing octave
+            { id: 'test-aug4-cross', note1: 'F#', note2: 'C', oct1: 4, oct2: 5 },
+            { id: 'test-dim5-cross', note1: 'B', note2: 'F', oct1: 4, oct2: 5 }
+        ];
+        
+        tests.forEach(test => {
+            const container = document.getElementById(test.id);
+            
+            // Create tabs
+            const tabsDiv = document.createElement('div');
+            tabsDiv.className = 'visualization-tabs';
+            
+            const staffTab = document.createElement('button');
+            staffTab.className = 'viz-tab active';
+            staffTab.textContent = '🎼 Нотный стан';
+            staffTab.dataset.view = 'staff';
+            
+            const pianoTab = document.createElement('button');
+            pianoTab.className = 'viz-tab';
+            pianoTab.textContent = '🎹 Клавиатура';
+            pianoTab.dataset.view = 'piano';
+            
+            tabsDiv.appendChild(staffTab);
+            tabsDiv.appendChild(pianoTab);
+            
+            const vizContainer = document.createElement('div');
+            vizContainer.className = 'viz-content';
+            
+            // Show staff by default
+            const staffSVG = staffVisualizer.createStaffSVG(test.note1, test.note2, test.oct1, test.oct2);
+            vizContainer.appendChild(staffSVG);
+            
+            // Tab switching
+            [staffTab, pianoTab].forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabsDiv.querySelectorAll('.viz-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    vizContainer.innerHTML = '';
+                    if (tab.dataset.view === 'staff') {
+                        const svg = staffVisualizer.createStaffSVG(test.note1, test.note2, test.oct1, test.oct2);
+                        vizContainer.appendChild(svg);
+                    } else {
+                        const svg = staffVisualizer.createPianoVisualization(test.note1, test.note2, test.oct1, test.oct2);
+                        vizContainer.appendChild(svg);
+                    }
+                });
+            });
+            
+            container.appendChild(tabsDiv);
+            container.appendChild(vizContainer);
+        });
+    </script>
+</body>
+</html>

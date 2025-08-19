@@ -29,7 +29,21 @@ class StaffVisualizer {
     };
   }
 
-  createStaffSVG(note1, note2, octave = 4) {
+  createStaffSVG(note1, note2, octave1 = 4, octave2 = null) {
+    // If octave2 is not provided, calculate it based on the interval
+    if (octave2 === null) {
+      octave2 = octave1;
+      // If note names are provided with octaves (e.g., "C4"), extract them
+      if (typeof note1 === 'string' && note1.match(/\d/)) {
+        octave1 = parseInt(note1.match(/\d/)[0]);
+        note1 = note1.replace(/\d/, '');
+      }
+      if (typeof note2 === 'string' && note2.match(/\d/)) {
+        octave2 = parseInt(note2.match(/\d/)[0]);
+        note2 = note2.replace(/\d/, '');
+      }
+    }
+    
     const width = 300;
     const height = 150;
     const staffTop = 40;
@@ -64,8 +78,8 @@ class StaffVisualizer {
     clef.textContent = '𝄞';
     staffGroup.appendChild(clef);
     
-    const note1Data = this.getNotePosition(note1, octave);
-    const note2Data = this.getNotePosition(note2, octave);
+    const note1Data = this.getNotePosition(note1, octave1);
+    const note2Data = this.getNotePosition(note2, octave2);
     
     const note1X = 120;
     const note2X = 200;
@@ -186,15 +200,28 @@ class StaffVisualizer {
     svg.appendChild(noteGroup);
   }
 
-  createPianoVisualization(note1, note2, octave = 4) {
+  createPianoVisualization(note1, note2, octave1 = 4, octave2 = null) {
+    // If octave2 is not provided, use same as octave1
+    if (octave2 === null) {
+      octave2 = octave1;
+      // If note names are provided with octaves (e.g., "C4"), extract them
+      if (typeof note1 === 'string' && note1.match(/\d/)) {
+        octave1 = parseInt(note1.match(/\d/)[0]);
+        note1 = note1.replace(/\d/, '');
+      }
+      if (typeof note2 === 'string' && note2.match(/\d/)) {
+        octave2 = parseInt(note2.match(/\d/)[0]);
+        note2 = note2.replace(/\d/, '');
+      }
+    }
+    
     const whiteKeys = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
     const blackKeys = ['C#', 'D#', 'F#', 'G#', 'A#'];
     
     // Calculate which notes we need to show based on the interval
-    const noteToMidi = (note) => {
+    const noteToMidi = (note, oct) => {
       const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
       const baseNote = note.replace(/\d/, '');
-      const noteOctave = note.match(/\d/) ? parseInt(note.match(/\d/)[0]) : octave;
       
       // Handle flats
       const enharmonics = {
@@ -203,11 +230,11 @@ class StaffVisualizer {
       const normalizedNote = enharmonics[baseNote] || baseNote;
       
       const noteIndex = noteNames.indexOf(normalizedNote);
-      return noteOctave * 12 + noteIndex;
+      return oct * 12 + noteIndex;
     };
     
-    const midi1 = noteToMidi(note1);
-    const midi2 = noteToMidi(note2);
+    const midi1 = noteToMidi(note1, octave1);
+    const midi2 = noteToMidi(note2, octave2);
     const lowestMidi = Math.min(midi1, midi2);
     const highestMidi = Math.max(midi1, midi2);
     
