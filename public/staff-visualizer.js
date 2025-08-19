@@ -146,12 +146,14 @@ class StaffVisualizer {
         const noteOrder = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
         const tritone1Idx = noteOrder.findIndex(n => tritone1.startsWith(n));
         const res1Idx = noteOrder.findIndex(n => resolution1.startsWith(n));
+        // Если индекс уменьшается (например, B→C), значит переход вверх через октаву
         if (tritone1Idx > res1Idx) {
           res1Octave = octave1 + 1;
         }
         // tritone2 - верхний голос, идет вниз  
         const tritone2Idx = noteOrder.findIndex(n => tritone2.startsWith(n));
         const res2Idx = noteOrder.findIndex(n => resolution2.startsWith(n));
+        // Если индекс увеличивается (например, C→B), значит переход вниз через октаву
         if (tritone2Idx < res2Idx) {
           res2Octave = (octave2 || octave1) - 1;
         }
@@ -160,12 +162,14 @@ class StaffVisualizer {
         const noteOrder = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
         const tritone1Idx = noteOrder.findIndex(n => tritone1.startsWith(n));
         const res1Idx = noteOrder.findIndex(n => resolution1.startsWith(n));
+        // Если индекс увеличивается (например, C→B), значит переход вниз через октаву
         if (tritone1Idx < res1Idx) {
           res1Octave = octave1 - 1;
         }
         // tritone2 - нижний голос, идет вверх
         const tritone2Idx = noteOrder.findIndex(n => tritone2.startsWith(n));
         const res2Idx = noteOrder.findIndex(n => resolution2.startsWith(n));
+        // Если индекс уменьшается (например, B→C), значит переход вверх через октаву
         if (tritone2Idx > res2Idx) {
           res2Octave = (octave2 || octave1) + 1;
         }

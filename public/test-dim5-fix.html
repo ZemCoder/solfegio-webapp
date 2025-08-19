@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест исправления уменьшенной квинты</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+        h2 {
+            margin-bottom: 20px;
+            color: var(--tg-theme-link-color);
+        }
+        .interval-test {
+            margin: 20px 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+        .interval-label {
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .resolution-info {
+            color: var(--tg-theme-hint-color);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+        .correct {
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Проверка исправления уменьшенной квинты</h1>
+    
+    <div class="test-section">
+        <h2>Конкретный случай: F#4 → C5</h2>
+        
+        <div class="interval-test">
+            <div class="interval-label">F#4 → C5 (уменьшенная квинта)</div>
+            <div class="resolution-info">
+                <span class="correct">✓ Правильное разрешение: G4 → B4</span><br>
+                Нижний голос (F#4) идет вверх на полтон к G4<br>
+                Верхний голос (C5) идет вниз на полтон к B4<br>
+                Голоса сходятся к большой терции
+            </div>
+            <div id="test-f-sharp-c"></div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Другие уменьшенные квинты для проверки</h2>
+        
+        <div class="interval-test">
+            <div class="interval-label">B3 → F4</div>
+            <div class="resolution-info">Должно разрешаться в C4 → E4</div>
+            <div id="test-b-f"></div>
+        </div>
+        
+        <div class="interval-test">
+            <div class="interval-label">D4 → Ab4</div>
+            <div class="resolution-info">Должно разрешаться в Eb4 → G4</div>
+            <div id="test-d-ab"></div>
+        </div>
+    </div>
+
+    <script src="intervals-data.js"></script>
+    <script src="staff-visualizer.js"></script>
+    <script>
+        const viz = window.staffVisualizer;
+        
+        // Главный тест - F#4 → C5 разрешается в G4 → B4
+        document.getElementById('test-f-sharp-c').appendChild(
+            viz.createStaffWithResolution('F#', 'C', 'G', 'B', 4, 5)
+        );
+        
+        // B3 → F4 разрешается в C4 → E4
+        document.getElementById('test-b-f').appendChild(
+            viz.createStaffWithResolution('B', 'F', 'C', 'E', 3, 4)
+        );
+        
+        // D4 → Ab4 разрешается в Eb4 → G4
+        document.getElementById('test-d-ab').appendChild(
+            viz.createStaffWithResolution('D', 'Ab', 'Eb', 'G', 4, 4)
+        );
+    </script>
+</body>
+</html>
