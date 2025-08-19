@@ -90,9 +90,31 @@ class StaffVisualizer {
     svg.appendChild(arrow);
     
     // Рисуем разрешение (справа)
+    // Разрешение тритона: нижняя нота идет вниз на полтона, верхняя вверх на полтона
     const resolutionX = 250;
-    const resolution1Data = this.getNotePosition(resolution1, octave1);
-    const resolution2Data = this.getNotePosition(resolution2, octave2 || octave1);
+    
+    // Определяем октавы для разрешения на основе движения голосов
+    let res1Octave = octave1;
+    let res2Octave = octave2 || octave1;
+    
+    // Если первая нота тритона выше второй, она идет вверх при разрешении
+    // Если ниже - идет вниз
+    if (tritone1Data.position < tritone2Data.position) {
+      // tritone1 ниже tritone2
+      // При разрешении нижняя нота (tritone1) может уйти в нижнюю октаву
+      if (tritone1 === 'C' && resolution1 === 'B') {
+        res1Octave = octave1 - 1; // C4 -> B3
+      }
+    } else {
+      // tritone1 выше tritone2
+      // При разрешении верхняя нота может уйти в верхнюю октаву
+      if (tritone2 === 'B' && resolution2 === 'C') {
+        res2Octave = (octave2 || octave1) + 1; // B4 -> C5
+      }
+    }
+    
+    const resolution1Data = this.getNotePosition(resolution1, res1Octave);
+    const resolution2Data = this.getNotePosition(resolution2, res2Octave);
     
     const lowerRes = resolution1Data.y > resolution2Data.y ? resolution1Data : resolution2Data;
     const upperRes = resolution1Data.y > resolution2Data.y ? resolution2Data : resolution1Data;
@@ -281,20 +303,21 @@ class StaffVisualizer {
     
     if (noteData.sharp) {
       const sharp = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      sharp.setAttribute('x', x - 18);
-      sharp.setAttribute('y', y + 3); // Центрирование по Y относительно головки ноты
-      sharp.setAttribute('font-size', '16');
+      sharp.setAttribute('x', x - 15);
+      sharp.setAttribute('y', y); // Точно по центру головки ноты
+      sharp.setAttribute('font-size', '20'); // Увеличен размер
       sharp.setAttribute('fill', 'currentColor');
       sharp.setAttribute('text-anchor', 'middle');
+      sharp.setAttribute('dominant-baseline', 'central'); // Центрирование по вертикали
       sharp.textContent = '♯';
       noteGroup.appendChild(sharp);
     }
     
     if (noteData.flat) {
       const flat = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      flat.setAttribute('x', x - 18);
-      flat.setAttribute('y', y + 3); // Центрирование по Y относительно головки ноты
-      flat.setAttribute('font-size', '16');
+      flat.setAttribute('x', x - 15);
+      flat.setAttribute('y', y + 3); // Как было - чуть ниже центра
+      flat.setAttribute('font-size', '22'); // Увеличен размер
       flat.setAttribute('fill', 'currentColor');
       flat.setAttribute('text-anchor', 'middle');
       flat.textContent = '♭';
