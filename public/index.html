@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Музыкальные интервалы</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Main Menu -->
+        <div id="main-menu" class="screen active">
+            <h1>🎵 Тренировка интервалов</h1>
+            
+            <div class="settings-section">
+                <h3>Выберите категорию:</h3>
+                <div class="category-buttons">
+                    <button class="category-btn" data-category="seconds_thirds">
+                        🎹 Секунды и терции
+                    </button>
+                    <button class="category-btn" data-category="sixths_sevenths">
+                        🎸 Сексты и септимы
+                    </button>
+                    <button class="category-btn" data-category="perfect">
+                        🎻 Чистые интервалы
+                    </button>
+                    <button class="category-btn" data-category="tritones">
+                        😈 Тритоны
+                    </button>
+                    <button class="category-btn" data-category="all">
+                        🌟 Все интервалы
+                    </button>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>Режим воспроизведения:</h3>
+                <div class="mode-toggle">
+                    <button class="mode-btn active" data-mode="harmonic">Гармонический</button>
+                    <button class="mode-btn" data-mode="melodic">Мелодический</button>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>Тембр:</h3>
+                <div class="timbre-select">
+                    <button class="timbre-btn active" data-timbre="piano">🎹 Пианино</button>
+                    <button class="timbre-btn" data-timbre="strings">🎻 Струнные</button>
+                    <button class="timbre-btn" data-timbre="voice">🎤 Голос</button>
+                </div>
+            </div>
+
+            <button id="start-btn" class="primary-btn">
+                🎮 Начать тренировку
+            </button>
+            
+            <!-- Test mode toggle (hidden by default) -->
+            <div id="test-mode-container" style="margin-top: 15px; display: none;">
+                <label style="display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--tg-theme-hint-color);">
+                    <input type="checkbox" id="test-mode-checkbox" style="width: 20px; height: 20px;">
+                    <span>🧪 Тестовый режим (чаще тритоны)</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen">
+            <div class="score-bar">
+                <span>✅ Правильно: <span id="correct-count">0</span></span>
+                <span>❌ Ошибки: <span id="wrong-count">0</span></span>
+            </div>
+
+            <div class="interval-display">
+                <div id="interval-info" class="hidden">
+                    <h2 id="interval-notes"></h2>
+                    <p id="interval-name"></p>
+                </div>
+                <div id="notation-visualization" class="notation-container hidden">
+                    <!-- SVG visualization will be inserted here -->
+                </div>
+            </div>
+
+            <div class="play-controls">
+                <button id="play-interval" class="play-btn">
+                    🔊 Воспроизвести интервал
+                </button>
+                <button id="repeat-interval" class="secondary-btn hidden">
+                    🔄 Повторить
+                </button>
+            </div>
+
+            <div id="answer-buttons" class="answer-grid hidden">
+                <!-- Dynamically generated based on category -->
+            </div>
+
+            <div id="result-message" class="result hidden"></div>
+            
+            <button id="play-resolution" class="secondary-btn hidden">
+                🎵 Послушать разрешение еще раз
+            </button>
+
+            <button id="next-interval" class="primary-btn hidden">
+                ➡️ Следующий интервал
+            </button>
+
+            <button id="back-to-menu" class="secondary-btn">
+                ⬅️ Вернуться в меню
+            </button>
+        </div>
+    </div>
+
+    <script src="audio-engine.js" defer></script>
+    <script src="intervals-data.js" defer></script>
+    <script src="staff-visualizer.js" defer></script>
+    <script src="app.js" defer></script>
+</body>
+</html>

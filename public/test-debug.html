@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Debug Test</title>
+</head>
+<body>
+    <h1>Testing Interval Generation</h1>
+    <button onclick="testInterval()">Generate Test Interval</button>
+    <pre id="output"></pre>
+    
+    <script src="intervals-data.js"></script>
+    <script>
+        const output = document.getElementById('output');
+        
+        function log(msg) {
+            output.textContent += msg + '\n';
+            console.log(msg);
+        }
+        
+        function testInterval() {
+            output.textContent = '';
+            
+            try {
+                log('Testing getRandomInterval function...');
+                
+                // Test basic interval generation
+                const interval1 = getRandomInterval('all', false);
+                log('Generated interval: ' + JSON.stringify(interval1, null, 2));
+                
+                // Test tritone specifically
+                log('\nTesting tritone generation...');
+                for (let i = 0; i < 10; i++) {
+                    const interval = getRandomInterval('tritones', false);
+                    if (interval.semitones === 6) {
+                        log(`${interval.baseNote}→${interval.displaySecondNote}: ${interval.isAugmented4th ? 'aug4' : 'dim5'}`);
+                    }
+                }
+                
+                log('\nSuccess! No errors.');
+            } catch (error) {
+                log('ERROR: ' + error.message);
+                log('Stack: ' + error.stack);
+            }
+        }
+        
+        // Test on load
+        window.addEventListener('load', () => {
+            log('Page loaded, testing functions...');
+            testInterval();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест визуализации интервалов</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+        h2 {
+            margin-bottom: 20px;
+        }
+        .interval-test {
+            margin: 20px 0;
+        }
+        .interval-label {
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Тест визуализации музыкальных интервалов</h1>
+    
+    <div class="test-section">
+        <h2>Секунды и терции</h2>
+        
+        <div class="interval-test">
+            <div class="interval-label">Малая секунда (C → Db)</div>
+            <div id="test-m2" class="notation-container"></div>
+        </div>
+        
+        <div class="interval-test">
+            <div class="interval-label">Большая терция (C → E)</div>
+            <div id="test-M3" class="notation-container"></div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Чистые интервалы</h2>
+        
+        <div class="interval-test">
+            <div class="interval-label">Чистая кварта (C → F)</div>
+            <div id="test-P4" class="notation-container"></div>
+        </div>
+        
+        <div class="interval-test">
+            <div class="interval-label">Чистая квинта (C → G)</div>
+            <div id="test-P5" class="notation-container"></div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Тритоны</h2>
+        
+        <div class="interval-test">
+            <div class="interval-label">Увеличенная кварта (C → F#)</div>
+            <div id="test-aug4" class="notation-container"></div>
+        </div>
+        
+        <div class="interval-test">
+            <div class="interval-label">Уменьшенная квинта (C → Gb)</div>
+            <div id="test-dim5" class="notation-container"></div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Сексты и септимы</h2>
+        
+        <div class="interval-test">
+            <div class="interval-label">Большая секста (C → A)</div>
+            <div id="test-M6" class="notation-container"></div>
+        </div>
+        
+        <div class="interval-test">
+            <div class="interval-label">Малая септима (C → Bb)</div>
+            <div id="test-m7" class="notation-container"></div>
+        </div>
+    </div>
+
+    <script src="intervals-data.js"></script>
+    <script src="staff-visualizer.js"></script>
+    <script>
+        // Test different intervals
+        const tests = [
+            { id: 'test-m2', note1: 'C', note2: 'Db' },
+            { id: 'test-M3', note1: 'C', note2: 'E' },
+            { id: 'test-P4', note1: 'C', note2: 'F' },
+            { id: 'test-P5', note1: 'C', note2: 'G' },
+            { id: 'test-aug4', note1: 'C', note2: 'F#' },
+            { id: 'test-dim5', note1: 'C', note2: 'Gb' },
+            { id: 'test-M6', note1: 'C', note2: 'A' },
+            { id: 'test-m7', note1: 'C', note2: 'Bb' }
+        ];
+        
+        tests.forEach(test => {
+            const container = document.getElementById(test.id);
+            
+            // Create tabs
+            const tabsDiv = document.createElement('div');
+            tabsDiv.className = 'visualization-tabs';
+            
+            const staffTab = document.createElement('button');
+            staffTab.className = 'viz-tab active';
+            staffTab.textContent = '🎼 Нотный стан';
+            staffTab.dataset.view = 'staff';
+            
+            const pianoTab = document.createElement('button');
+            pianoTab.className = 'viz-tab';
+            pianoTab.textContent = '🎹 Клавиатура';
+            pianoTab.dataset.view = 'piano';
+            
+            tabsDiv.appendChild(staffTab);
+            tabsDiv.appendChild(pianoTab);
+            
+            const vizContainer = document.createElement('div');
+            vizContainer.className = 'viz-content';
+            
+            // Show staff by default
+            const staffSVG = staffVisualizer.createStaffSVG(test.note1, test.note2, 4);
+            vizContainer.appendChild(staffSVG);
+            
+            // Tab switching
+            [staffTab, pianoTab].forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabsDiv.querySelectorAll('.viz-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    vizContainer.innerHTML = '';
+                    if (tab.dataset.view === 'staff') {
+                        const svg = staffVisualizer.createStaffSVG(test.note1, test.note2, 4);
+                        vizContainer.appendChild(svg);
+                    } else {
+                        const svg = staffVisualizer.createPianoVisualization(test.note1, test.note2);
+                        vizContainer.appendChild(svg);
+                    }
+                });
+            });
+            
+            container.appendChild(tabsDiv);
+            container.appendChild(vizContainer);
+        });
+    </script>
+</body>
+</html>

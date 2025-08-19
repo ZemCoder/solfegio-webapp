@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Tritones</title>
+</head>
+<body>
+    <h1>Testing Tritone Generation</h1>
+    <pre id="output"></pre>
+    
+    <script src="intervals-data.js"></script>
+    <script>
+        const output = document.getElementById('output');
+        let text = '';
+        
+        // Count all tritones
+        text += 'Counting all tritones from intervalNoteNames:\n';
+        text += '=====================================\n';
+        
+        const tritones = new Set();
+        const baseNotes = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+        
+        for (const base of baseNotes) {
+            if (!intervalNoteNames[base] || !intervalNoteNames[base][6]) continue;
+            
+            const data = intervalNoteNames[base][6];
+            
+            // Add main tritone
+            const main = `${base}→${data.note}`;
+            tritones.add(main);
+            text += main + ' (' + determineTritoneType(base, data.note) + ')\n';
+            
+            // Add alternative if exists
+            if (data.alt) {
+                const alt = `${base}→${data.alt}`;
+                tritones.add(alt);
+                text += alt + ' (' + determineTritoneType(base, data.alt) + ')\n';
+            }
+        }
+        
+        text += '\nTotal tritones: ' + tritones.size + '\n';
+        text += '=====================================\n\n';
+        
+        // Test getRandomInterval with tritones
+        text += 'Testing getRandomInterval with tritones:\n';
+        text += '=====================================\n';
+        
+        const generatedTritones = new Set();
+        const attempts = 1000;
+        
+        for (let i = 0; i < attempts; i++) {
+            const interval = getRandomInterval('tritones');
+            if (interval.semitones === 6) {
+                const tritone = `${interval.baseNote}→${interval.displaySecondNote}`;
+                generatedTritones.add(tritone);
+            }
+        }
+        
+        text += 'Generated unique tritones after ' + attempts + ' attempts:\n';
+        const sortedGenerated = Array.from(generatedTritones).sort();
+        sortedGenerated.forEach(t => {
+            text += t + '\n';
+        });
+        
+        text += '\nTotal unique generated: ' + generatedTritones.size + '\n';
+        
+        // Check if sharp notes are being avoided
+        text += '\n=====================================\n';
+        text += 'Checking sharp note handling:\n';
+        const sharpBases = ['C#', 'D#', 'F#', 'G#', 'A#'];
+        const sharpCounts = {};
+        sharpBases.forEach(s => sharpCounts[s] = 0);
+        
+        sortedGenerated.forEach(t => {
+            const base = t.split('→')[0];
+            if (sharpBases.includes(base)) {
+                sharpCounts[base]++;
+            }
+        });
+        
+        text += 'Sharp notes as base in generated tritones:\n';
+        sharpBases.forEach(s => {
+            text += s + ': ' + sharpCounts[s] + ' times\n';
+        });
+        
+        output.textContent = text;
+    </script>
+</body>
+</html>

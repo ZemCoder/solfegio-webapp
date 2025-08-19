@@ -1,0 +1,7 @@
+node_modules/
+*.log
+.env
+cert.pem
+key.pem
+ngrok
+.DS_Store
