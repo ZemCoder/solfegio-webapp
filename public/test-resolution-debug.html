@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug разрешения</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+        .debug-info {
+            background: #f0f0f0;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Отладка разрешения B3-F4 → C4-E4</h1>
+    
+    <div class="test-section">
+        <h2>Что должно быть:</h2>
+        <p>B3 (си малой октавы) → C4 (до первой октавы) - вверх на полтон</p>
+        <p>F4 (фа первой октавы) → E4 (ми первой октавы) - вниз на полтон</p>
+        <p>Уменьшенная квинта разрешается в большую терцию</p>
+        
+        <div id="debug-output" class="debug-info"></div>
+        
+        <h3>Визуализация:</h3>
+        <div id="test-result"></div>
+    </div>
+
+    <script src="intervals-data.js"></script>
+    <script src="staff-visualizer.js"></script>
+    <script>
+        // Переопределяем функцию для отладки
+        const originalFunc = window.staffVisualizer.createStaffWithResolution;
+        window.staffVisualizer.createStaffWithResolution = function(tritone1, tritone2, resolution1, resolution2, octave1, octave2) {
+            console.log('=== createStaffWithResolution called ===');
+            console.log('Входные параметры:', {
+                tritone1, tritone2, resolution1, resolution2, octave1, octave2
+            });
+            
+            const result = originalFunc.call(this, tritone1, tritone2, resolution1, resolution2, octave1, octave2);
+            
+            // Добавляем отладочную информацию
+            const debugDiv = document.getElementById('debug-output');
+            
+            const tritone1Data = this.getNotePosition(tritone1, octave1);
+            const tritone2Data = this.getNotePosition(tritone2, octave2);
+            const isAugmented4th = Math.abs(tritone1Data.position - tritone2Data.position) < 3;
+            const tritone1IsLower = tritone1Data.position < tritone2Data.position;
+            
+            // Определяем октавы разрешения
+            let res1Octave = octave1;
+            let res2Octave = octave2;
+            
+            const noteOrder = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+            
+            if (!isAugmented4th) {
+                // Уменьшенная квинта
+                if (tritone1IsLower) {
+                    // B3 ниже F4
+                    const tritone1Idx = noteOrder.findIndex(n => tritone1.startsWith(n));
+                    const res1Idx = noteOrder.findIndex(n => resolution1.startsWith(n));
+                    const tritone2Idx = noteOrder.findIndex(n => tritone2.startsWith(n));
+                    const res2Idx = noteOrder.findIndex(n => resolution2.startsWith(n));
+                    
+                    debugDiv.innerHTML += `
+Уменьшенная квинта, tritone1 (${tritone1}) ниже:
+- ${tritone1} индекс ${tritone1Idx} → ${resolution1} индекс ${res1Idx}
+- ${tritone1Idx > res1Idx ? 'Переход через октаву вверх' : 'Без перехода через октаву'}
+- ${tritone2} индекс ${tritone2Idx} → ${resolution2} индекс ${res2Idx}
+- ${tritone2Idx < res2Idx ? 'Переход через октаву вниз' : 'Без перехода через октаву'}
+`;
+                    
+                    if (tritone1Idx > res1Idx) {
+                        res1Octave = octave1 + 1;
+                    }
+                    if (tritone2Idx < res2Idx) {
+                        res2Octave = octave2 - 1;
+                    }
+                }
+            }
+            
+            const resolution1Data = this.getNotePosition(resolution1, res1Octave);
+            const resolution2Data = this.getNotePosition(resolution2, res2Octave);
+            
+            debugDiv.innerHTML = `
+Тритон: ${tritone1}${octave1} - ${tritone2}${octave2}
+Тип: ${isAugmented4th ? 'Увеличенная кварта' : 'Уменьшенная квинта'}
+${tritone1} позиция: ${tritone1Data.position.toFixed(1)}
+${tritone2} позиция: ${tritone2Data.position.toFixed(1)}
+${tritone1} ${tritone1IsLower ? 'ниже' : 'выше'}
+
+Разрешение: ${resolution1}${res1Octave} - ${resolution2}${res2Octave}
+${resolution1} позиция: ${resolution1Data.position.toFixed(1)}
+${resolution2} позиция: ${resolution2Data.position.toFixed(1)}
+` + debugDiv.innerHTML;
+            
+            return result;
+        };
+        
+        // Создаем визуализацию
+        const viz = window.staffVisualizer;
+        document.getElementById('test-result').appendChild(
+            viz.createStaffWithResolution('B', 'F', 'C', 'E', 3, 4)
+        );
+    </script>
+</body>
+</html>

@@ -96,8 +96,18 @@ class StaffVisualizer {
     // Правило: при увеличенной кварте голоса расходятся (нижний вниз, верхний вверх)
     // При уменьшенной квинте голоса сходятся (нижний вверх, верхний вниз)
     
-    // Определяем тип тритона по количеству ступеней между нотами
-    const isAugmented4th = Math.abs(tritone1Data.position - tritone2Data.position) < 3;
+    // Определяем тип тритона по названиям нот (увеличенная кварта или уменьшенная квинта)
+    // Увеличенные кварты: C-F#, F-B, G-C#, D-G#, A-D#, E-A#, B-E#
+    // Уменьшенные квинты: B-F, F#-C, C#-G, G#-D, D#-A, A#-E, E#-B
+    const aug4Pairs = [
+      ['C', 'F#'], ['F', 'B'], ['G', 'C#'], ['D', 'G#'], ['A', 'D#'], ['E', 'A#'], ['B', 'E#'],
+      ['Db', 'G'], ['Gb', 'C'], ['Ab', 'D'], ['Eb', 'A'], ['Bb', 'E'], ['Fb', 'B'], ['Cb', 'F']
+    ];
+    
+    const isAugmented4th = aug4Pairs.some(pair => 
+      (tritone1 === pair[0] && tritone2 === pair[1]) || 
+      (tritone1 === pair[1] && tritone2 === pair[0])
+    );
     
     let res1Octave = octave1;
     let res2Octave = octave2 || octave1;
