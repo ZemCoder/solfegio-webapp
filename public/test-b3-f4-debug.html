@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug B3-F4</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+        .debug-info {
+            background: #f0f0f0;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre;
+        }
+    </style>
+</head>
+<body>
+    <h1>Отладка разрешения B3-F4</h1>
+    
+    <div class="test-section">
+        <h2>B3-F4 → C4-E4</h2>
+        <div class="debug-info" id="debug-output"></div>
+        <div id="test-result"></div>
+    </div>
+
+    <script src="intervals-data.js"></script>
+    <script src="staff-visualizer.js"></script>
+    <script>
+        const viz = window.staffVisualizer;
+        
+        // Отладочная информация
+        const debugOutput = document.getElementById('debug-output');
+        
+        // Получаем позиции нот
+        const b3Data = viz.getNotePosition('B', 3);
+        const f4Data = viz.getNotePosition('F', 4);
+        const c4Data = viz.getNotePosition('C', 4);
+        const e4Data = viz.getNotePosition('E', 4);
+        
+        debugOutput.textContent = `
+Тритон B3-F4:
+  B3: position = ${b3Data.position}, y = ${b3Data.y}
+  F4: position = ${f4Data.position}, y = ${f4Data.y}
+  B3 ниже F4? ${b3Data.position < f4Data.position}
+  
+Разрешение C4-E4:
+  C4: position = ${c4Data.position}, y = ${c4Data.y}
+  E4: position = ${e4Data.position}, y = ${e4Data.y}
+
+Индексы в массиве нот:
+  B = 6, C = 0 (B→C через октаву вверх)
+  F = 3, E = 2 (F→E на полтон вниз)
+`;
+        
+        // Рисуем тритон с разрешением
+        document.getElementById('test-result').appendChild(
+            viz.createStaffWithResolution('B', 'F', 'C', 'E', 3, 4)
+        );
+    </script>
+</body>
+</html>

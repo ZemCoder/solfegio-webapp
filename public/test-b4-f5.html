@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test B4-F5</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Проверка уменьшенной квинты B4-F5</h1>
+    
+    <div class="test-section">
+        <h2>B4-F5 → C5-E5</h2>
+        <p>B4 идет вверх на полтон к C5</p>
+        <p>F5 идет вниз на полтон к E5</p>
+        <div id="test-b4-f5"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Для сравнения: B3-F4 → C4-E4</h2>
+        <p>B3 идет вверх на полтон к C4</p>
+        <p>F4 идет вниз на полтон к E4</p>
+        <div id="test-b3-f4"></div>
+    </div>
+
+    <script src="intervals-data.js"></script>
+    <script src="staff-visualizer.js"></script>
+    <script>
+        const viz = window.staffVisualizer;
+        
+        // B4-F5 разрешается в C5-E5
+        document.getElementById('test-b4-f5').appendChild(
+            viz.createStaffWithResolution('B', 'F', 'C', 'E', 4, 5)
+        );
+        
+        // B3-F4 разрешается в C4-E4
+        document.getElementById('test-b3-f4').appendChild(
+            viz.createStaffWithResolution('B', 'F', 'C', 'E', 3, 4)
+        );
+    </script>
+</body>
+</html>

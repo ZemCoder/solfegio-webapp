@@ -187,7 +187,7 @@ class StaffVisualizer {
     const isResSecond = Math.abs(resPositionDiff - 0.5) < 0.01;
     
     const lowerResX = resolutionX;
-    const upperResX = isResSecond ? resolutionX + 8 : resolutionX;
+    const upperResX = isResSecond ? resolutionX + 12 : resolutionX;
     
     this.drawNote(svg, lowerResX, lowerRes.y + staffTop, lowerRes, '#4caf50', 'down');
     this.drawNote(svg, upperResX, upperRes.y + staffTop, upperRes, '#4caf50', 'up');
@@ -260,9 +260,9 @@ class StaffVisualizer {
     const positionDiff = Math.abs(upperNote.position - lowerNote.position);
     const isSecond = Math.abs(positionDiff - 0.5) < 0.01;
     
-    // Если секунда, сдвигаем верхнюю ноту вправо
+    // Если секунда, сдвигаем верхнюю ноту вправо (чтобы ноты касались, но не перекрывались)
     const lowerNoteX = noteX;
-    const upperNoteX = isSecond ? noteX + 8 : noteX;
+    const upperNoteX = isSecond ? noteX + 12 : noteX;
     
     // Нижняя нота - штиль вниз, верхняя - штиль вверх
     this.drawNote(svg, lowerNoteX, lowerNote.y + staffTop, lowerNote, lowerColor, 'down');
@@ -293,8 +293,8 @@ class StaffVisualizer {
     return {
       y: y,
       position: finalPosition,
-      // Добавочные линейки нужны только для нот на линейках вне стана (целые числа < 0 или > 4)
-      needsLedger: (Math.abs(finalPosition % 1) < 0.01) && (finalPosition < 0 || finalPosition > 4),
+      // Добавочные линейки нужны для всех нот вне стана
+      needsLedger: finalPosition < 0 || finalPosition > 4,
       sharp: noteData.sharp,
       flat: noteData.flat,
       note: baseNote
@@ -307,39 +307,47 @@ class StaffVisualizer {
     // Draw ledger lines if needed
     const staffTop = 40; // Должно совпадать с createStaffSVG
     if (noteData.needsLedger) {
-      // Below staff
+      // Below staff - рисуем все добавочные линейки до ноты
       if (noteData.position < 0) {
-        for (let pos = -1; pos >= Math.floor(noteData.position); pos--) {
-          if (Math.abs(pos % 1) < 0.01) { // Only on line positions (whole numbers)
-            const ledger = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            ledger.setAttribute('x1', x - 12);
-            ledger.setAttribute('x2', x + 12);
-            const ledgerY = staffTop + 48 - (pos * 12); // Same formula as note position
-            ledger.setAttribute('y1', ledgerY);
-            ledger.setAttribute('y2', ledgerY);
-            ledger.setAttribute('stroke', 'currentColor');
-            ledger.setAttribute('stroke-width', 1);
-            ledger.setAttribute('opacity', 0.6);
-            noteGroup.appendChild(ledger);
-          }
+        // Если нота на линейке, рисуем до неё включительно
+        // Если нота в промежутке, рисуем до ближайшей линейки выше
+        const targetPos = Math.abs(noteData.position % 1) < 0.01 ? 
+                         Math.floor(noteData.position) : 
+                         Math.floor(noteData.position) + 1;
+        
+        for (let pos = -1; pos >= targetPos; pos--) {
+          const ledger = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          ledger.setAttribute('x1', x - 12);
+          ledger.setAttribute('x2', x + 12);
+          const ledgerY = staffTop + 48 - (pos * 12); // Same formula as note position
+          ledger.setAttribute('y1', ledgerY);
+          ledger.setAttribute('y2', ledgerY);
+          ledger.setAttribute('stroke', 'currentColor');
+          ledger.setAttribute('stroke-width', 1);
+          ledger.setAttribute('opacity', 0.6);
+          noteGroup.appendChild(ledger);
         }
       }
       
-      // Above staff
+      // Above staff - рисуем все добавочные линейки до ноты
       if (noteData.position > 4) {
-        for (let pos = 5; pos <= Math.ceil(noteData.position); pos++) {
-          if (Math.abs(pos % 1) < 0.01) { // Only on line positions (whole numbers)
-            const ledger = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            ledger.setAttribute('x1', x - 12);
-            ledger.setAttribute('x2', x + 12);
-            const ledgerY = staffTop + 48 - (pos * 12); // Same formula as note position
-            ledger.setAttribute('y1', ledgerY);
-            ledger.setAttribute('y2', ledgerY);
-            ledger.setAttribute('stroke', 'currentColor');
-            ledger.setAttribute('stroke-width', 1);
-            ledger.setAttribute('opacity', 0.6);
-            noteGroup.appendChild(ledger);
-          }
+        // Если нота на линейке, рисуем до неё включительно
+        // Если нота в промежутке, рисуем до ближайшей линейки ниже
+        const targetPos = Math.abs(noteData.position % 1) < 0.01 ? 
+                         Math.ceil(noteData.position) : 
+                         Math.floor(noteData.position);
+        
+        for (let pos = 5; pos <= targetPos; pos++) {
+          const ledger = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          ledger.setAttribute('x1', x - 12);
+          ledger.setAttribute('x2', x + 12);
+          const ledgerY = staffTop + 48 - (pos * 12); // Same formula as note position
+          ledger.setAttribute('y1', ledgerY);
+          ledger.setAttribute('y2', ledgerY);
+          ledger.setAttribute('stroke', 'currentColor');
+          ledger.setAttribute('stroke-width', 1);
+          ledger.setAttribute('opacity', 0.6);
+          noteGroup.appendChild(ledger);
         }
       }
     }
