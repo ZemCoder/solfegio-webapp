@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug нотный стан</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            font-family: monospace;
+        }
+        .debug-info {
+            background: #f0f0f0;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .test-note {
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        svg {
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+    <h1>Отладка позиционирования нот на нотном стане</h1>
+    
+    <div id="debug-output"></div>
+
+    <script src="staff-visualizer.js"></script>
+    <script>
+        const debugOutput = document.getElementById('debug-output');
+        
+        // Тестовые ноты с известными позициями
+        const testNotes = [
+            { note: 'C', octave: 4, expected: 'Нижняя добавочная линейка (До первой октавы)' },
+            { note: 'D', octave: 4, expected: 'Под нотным станом' },
+            { note: 'E', octave: 4, expected: 'Первая линейка (Ми)' },
+            { note: 'F', octave: 4, expected: 'Первый промежуток (Фа)' },
+            { note: 'G', octave: 4, expected: 'Вторая линейка (Соль)' },
+            { note: 'A', octave: 4, expected: 'Второй промежуток (Ля)' },
+            { note: 'B', octave: 4, expected: 'Третья линейка (Си)' },
+            { note: 'C', octave: 5, expected: 'Третий промежуток (До второй октавы)' },
+            { note: 'D', octave: 5, expected: 'Четвертая линейка (Ре)' },
+            { note: 'E', octave: 5, expected: 'Четвертый промежуток (Ми)' },
+            { note: 'F', octave: 5, expected: 'Пятая линейка (Фа)' },
+            { note: 'G', octave: 5, expected: 'Над пятой линейкой (Соль)' },
+            { note: 'A', octave: 5, expected: 'Верхняя добавочная линейка (Ля)' }
+        ];
+        
+        // Создаем визуализатор
+        const viz = new StaffVisualizer();
+        
+        // Функция для создания простого SVG с нотным станом и одной нотой
+        function createDebugStaff(noteData, position) {
+            const width = 400;
+            const height = 200;
+            const staffTop = 60;
+            const lineSpacing = 12;
+            
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('width', width);
+            svg.setAttribute('height', height);
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            
+            // Рисуем нотный стан
+            for (let i = 0; i < 5; i++) {
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', 20);
+                line.setAttribute('x2', width - 20);
+                line.setAttribute('y1', staffTop + i * lineSpacing);
+                line.setAttribute('y2', staffTop + i * lineSpacing);
+                line.setAttribute('stroke', '#000');
+                line.setAttribute('stroke-width', 1);
+                svg.appendChild(line);
+                
+                // Добавляем номера линеек
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', 5);
+                text.setAttribute('y', staffTop + i * lineSpacing + 3);
+                text.setAttribute('font-size', '10');
+                text.setAttribute('fill', '#666');
+                text.textContent = (5-i);
+                svg.appendChild(text);
+            }
+            
+            // Скрипичный ключ
+            const clef = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            clef.setAttribute('x', 30);
+            clef.setAttribute('y', staffTop + lineSpacing * 3);
+            clef.setAttribute('font-size', '40');
+            clef.setAttribute('font-family', 'serif');
+            clef.textContent = '𝄞';
+            svg.appendChild(clef);
+            
+            // Рисуем ноту
+            const noteX = 200;
+            const noteY = position.y + staffTop;
+            
+            // Добавочные линейки
+            if (position.needsLedger) {
+                if (position.position < 0) {
+                    for (let pos = -1; pos >= Math.floor(position.position); pos--) {
+                        if (pos % 1 === 0) {
+                            const ledger = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                            ledger.setAttribute('x1', noteX - 12);
+                            ledger.setAttribute('x2', noteX + 12);
+                            ledger.setAttribute('y1', 88 - (pos * 12));
+                            ledger.setAttribute('y2', 88 - (pos * 12));
+                            ledger.setAttribute('stroke', '#000');
+                            ledger.setAttribute('stroke-width', 1);
+                            ledger.setAttribute('opacity', 0.6);
+                            svg.appendChild(ledger);
+                        }
+                    }
+                }
+                
+                if (position.position > 4) {
+                    for (let pos = 5; pos <= Math.ceil(position.position); pos++) {
+                        if (pos % 1 === 0) {
+                            const ledger = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                            ledger.setAttribute('x1', noteX - 12);
+                            ledger.setAttribute('x2', noteX + 12);
+                            ledger.setAttribute('y1', 88 - (pos * 12));
+                            ledger.setAttribute('y2', 88 - (pos * 12));
+                            ledger.setAttribute('stroke', '#000');
+                            ledger.setAttribute('stroke-width', 1);
+                            ledger.setAttribute('opacity', 0.6);
+                            svg.appendChild(ledger);
+                        }
+                    }
+                }
+            }
+            
+            // Нота
+            const noteHead = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+            noteHead.setAttribute('cx', noteX);
+            noteHead.setAttribute('cy', noteY);
+            noteHead.setAttribute('rx', 6);
+            noteHead.setAttribute('ry', 4.5);
+            noteHead.setAttribute('fill', '#000');
+            noteHead.setAttribute('transform', `rotate(-20 ${noteX} ${noteY})`);
+            svg.appendChild(noteHead);
+            
+            // Штиль
+            const stem = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            const stemUp = position.position < 2;
+            stem.setAttribute('x1', stemUp ? noteX + 5 : noteX - 5);
+            stem.setAttribute('x2', stemUp ? noteX + 5 : noteX - 5);
+            stem.setAttribute('y1', noteY);
+            stem.setAttribute('y2', stemUp ? noteY - 30 : noteY + 30);
+            stem.setAttribute('stroke', '#000');
+            stem.setAttribute('stroke-width', 1.5);
+            svg.appendChild(stem);
+            
+            // Показываем координаты
+            const coords = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            coords.setAttribute('x', noteX + 20);
+            coords.setAttribute('y', noteY + 3);
+            coords.setAttribute('font-size', '10');
+            coords.setAttribute('fill', 'red');
+            coords.textContent = `y=${noteY.toFixed(1)}`;
+            svg.appendChild(coords);
+            
+            // Показываем позицию
+            const posText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            posText.setAttribute('x', noteX + 20);
+            posText.setAttribute('y', noteY + 15);
+            posText.setAttribute('font-size', '10');
+            posText.setAttribute('fill', 'blue');
+            posText.textContent = `pos=${position.position.toFixed(1)}`;
+            svg.appendChild(posText);
+            
+            return svg;
+        }
+        
+        // Тестируем каждую ноту
+        testNotes.forEach(test => {
+            const noteDiv = document.createElement('div');
+            noteDiv.className = 'test-note';
+            
+            const title = document.createElement('h3');
+            title.textContent = `${test.note}${test.octave}`;
+            noteDiv.appendChild(title);
+            
+            const expected = document.createElement('div');
+            expected.className = 'debug-info';
+            expected.innerHTML = `<strong>Ожидается:</strong> ${test.expected}`;
+            noteDiv.appendChild(expected);
+            
+            // Получаем позицию от визуализатора
+            const position = viz.getNotePosition(test.note, test.octave);
+            
+            const debug = document.createElement('div');
+            debug.className = 'debug-info';
+            debug.innerHTML = `
+                <strong>Расчетные данные:</strong><br>
+                - position: ${position.position}<br>
+                - y: ${position.y}<br>
+                - needsLedger: ${position.needsLedger}<br>
+                - noteData из таблицы: ${JSON.stringify(viz.notePositions[test.note])}
+            `;
+            noteDiv.appendChild(debug);
+            
+            // Рисуем ноту
+            const svg = createDebugStaff(test, position);
+            noteDiv.appendChild(svg);
+            
+            debugOutput.appendChild(noteDiv);
+        });
+        
+        // Добавляем информацию о системе координат
+        const info = document.createElement('div');
+        info.className = 'debug-info';
+        info.innerHTML = `
+            <h2>Система координат нотного стана:</h2>
+            <p>Скрипичный ключ (treble clef):</p>
+            <ul>
+                <li>Линейка 1 (E4/Ми первой октавы) = position 0, y = 88</li>
+                <li>Промежуток 1 (F4/Фа) = position 0.5</li>
+                <li>Линейка 2 (G4/Соль) = position 1</li>
+                <li>Промежуток 2 (A4/Ля) = position 1.5</li>
+                <li>Линейка 3 (B4/Си) = position 2</li>
+                <li>Промежуток 3 (C5/До второй) = position 2.5</li>
+                <li>Линейка 4 (D5/Ре) = position 3</li>
+                <li>Промежуток 4 (E5/Ми) = position 3.5</li>
+                <li>Линейка 5 (F5/Фа) = position 4</li>
+            </ul>
+            <p>C4 (До первой октавы) = position -2 (нижняя добавочная линейка)</p>
+        `;
+        debugOutput.insertBefore(info, debugOutput.firstChild);
+    </script>
+</body>
+</html>

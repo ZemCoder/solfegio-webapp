@@ -1,31 +1,32 @@
 class StaffVisualizer {
   constructor() {
-    // Note positions on treble clef staff (C4 = middle C)
-    // Line 0 = bottom line (E4), spaces and lines go up from there
+    // Note positions on treble clef staff
+    // Position 0 = bottom line (E4), position 4 = top line (F5)
+    // Each whole number is a line, each .5 is a space
     this.notePositions = {
-      'C': { position: -2 },  // Below staff with ledger line
-      'C#': { position: -2, sharp: true },
-      'Db': { position: -1, flat: true },
-      'D': { position: -1 },  // Below staff
-      'D#': { position: -1, sharp: true },
+      'C': { position: -1 },   // Middle C - one ledger line below staff
+      'C#': { position: -1, sharp: true },
+      'Db': { position: -0.5, flat: true },
+      'D': { position: -0.5 }, // Below staff, between ledger and first line
+      'D#': { position: -0.5, sharp: true },
       'Eb': { position: 0, flat: true },
-      'E': { position: 0 },   // First line
-      'F': { position: 0.5 }, // First space
+      'E': { position: 0 },    // First line (bottom)
+      'F': { position: 0.5 },  // First space
       'F#': { position: 0.5, sharp: true },
       'Gb': { position: 1, flat: true },
-      'G': { position: 1 },   // Second line
+      'G': { position: 1 },    // Second line
       'G#': { position: 1, sharp: true },
       'Ab': { position: 1.5, flat: true },
-      'A': { position: 1.5 }, // Second space
+      'A': { position: 1.5 },  // Second space
       'A#': { position: 1.5, sharp: true },
       'Bb': { position: 2, flat: true },
-      'B': { position: 2 },   // Third line
+      'B': { position: 2 },    // Third line (middle)
     };
     
     this.octaveOffsets = {
-      3: -3.5,  // One octave below
+      3: -3.5,  // One octave below C4
       4: 0,     // Middle octave (C4 = middle C)
-      5: 3.5    // One octave above
+      5: 3.5    // One octave above C4
     };
   }
 
@@ -81,11 +82,11 @@ class StaffVisualizer {
     const note1Data = this.getNotePosition(note1, octave1);
     const note2Data = this.getNotePosition(note2, octave2);
     
-    const note1X = 120;
-    const note2X = 200;
+    // Ноты должны быть друг над другом (интервал звучит одновременно)
+    const noteX = 150;
     
-    this.drawNote(svg, note1X, note1Data.y + staffTop, note1Data, 'var(--tg-theme-link-color)');
-    this.drawNote(svg, note2X, note2Data.y + staffTop, note2Data, 'var(--tg-theme-button-color)');
+    this.drawNote(svg, noteX, note1Data.y + staffTop, note1Data, 'var(--tg-theme-link-color)');
+    this.drawNote(svg, noteX, note2Data.y + staffTop, note2Data, 'var(--tg-theme-button-color)');
     
     svg.appendChild(staffGroup);
     
@@ -104,9 +105,10 @@ class StaffVisualizer {
     const octaveOffset = this.octaveOffsets[noteOctave] || 0;
     const finalPosition = noteData.position + octaveOffset;
     
-    // Calculate Y position: bottom line (E4) is at y=88
-    // Each line/space is 12 pixels apart
-    const y = 88 - (finalPosition * 12);
+    // Calculate Y position relative to staff top
+    // Position 0 = bottom line, position 4 = top line
+    // Each step (line or space) is 6 pixels
+    const y = 48 - (finalPosition * 6); // 48 = position of bottom line relative to staff top
     
     return {
       y: y,
@@ -122,16 +124,18 @@ class StaffVisualizer {
     const noteGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     
     // Draw ledger lines if needed
+    const staffTop = 40; // Должно совпадать с createStaffSVG
     if (noteData.needsLedger) {
-      // Below staff (C4 and below)
+      // Below staff
       if (noteData.position < 0) {
         for (let pos = -1; pos >= Math.floor(noteData.position); pos--) {
-          if (pos % 1 === 0) { // Only on line positions
+          if (Math.abs(pos % 1) < 0.01) { // Only on line positions (whole numbers)
             const ledger = document.createElementNS('http://www.w3.org/2000/svg', 'line');
             ledger.setAttribute('x1', x - 12);
             ledger.setAttribute('x2', x + 12);
-            ledger.setAttribute('y1', 88 - (pos * 12));
-            ledger.setAttribute('y2', 88 - (pos * 12));
+            const ledgerY = staffTop + 48 - (pos * 6); // Same formula as note position
+            ledger.setAttribute('y1', ledgerY);
+            ledger.setAttribute('y2', ledgerY);
             ledger.setAttribute('stroke', 'currentColor');
             ledger.setAttribute('stroke-width', 1);
             ledger.setAttribute('opacity', 0.6);
@@ -140,15 +144,16 @@ class StaffVisualizer {
         }
       }
       
-      // Above staff (high notes)
+      // Above staff
       if (noteData.position > 4) {
         for (let pos = 5; pos <= Math.ceil(noteData.position); pos++) {
-          if (pos % 1 === 0) { // Only on line positions
+          if (Math.abs(pos % 1) < 0.01) { // Only on line positions (whole numbers)
             const ledger = document.createElementNS('http://www.w3.org/2000/svg', 'line');
             ledger.setAttribute('x1', x - 12);
             ledger.setAttribute('x2', x + 12);
-            ledger.setAttribute('y1', 88 - (pos * 12));
-            ledger.setAttribute('y2', 88 - (pos * 12));
+            const ledgerY = staffTop + 48 - (pos * 6); // Same formula as note position
+            ledger.setAttribute('y1', ledgerY);
+            ledger.setAttribute('y2', ledgerY);
             ledger.setAttribute('stroke', 'currentColor');
             ledger.setAttribute('stroke-width', 1);
             ledger.setAttribute('opacity', 0.6);
