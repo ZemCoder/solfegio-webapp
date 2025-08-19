@@ -90,26 +90,85 @@ class StaffVisualizer {
     svg.appendChild(arrow);
     
     // Рисуем разрешение (справа)
-    // Разрешение тритона: нижняя нота идет вниз на полтона, верхняя вверх на полтона
     const resolutionX = 250;
     
-    // Определяем октавы для разрешения на основе движения голосов
+    // Определяем октавы для разрешения
+    // Правило: при увеличенной кварте голоса расходятся (нижний вниз, верхний вверх)
+    // При уменьшенной квинте голоса сходятся (нижний вверх, верхний вниз)
+    
+    // Определяем тип тритона по количеству ступеней между нотами
+    const isAugmented4th = Math.abs(tritone1Data.position - tritone2Data.position) < 3;
+    
     let res1Octave = octave1;
     let res2Octave = octave2 || octave1;
     
-    // Если первая нота тритона выше второй, она идет вверх при разрешении
-    // Если ниже - идет вниз
-    if (tritone1Data.position < tritone2Data.position) {
-      // tritone1 ниже tritone2
-      // При разрешении нижняя нота (tritone1) может уйти в нижнюю октаву
-      if (tritone1 === 'C' && resolution1 === 'B') {
-        res1Octave = octave1 - 1; // C4 -> B3
+    // Находим, какая нота выше, какая ниже
+    const tritone1IsLower = tritone1Data.position < tritone2Data.position;
+    
+    if (isAugmented4th) {
+      // Увеличенная кварта - голоса расходятся
+      if (tritone1IsLower) {
+        // tritone1 - нижний голос, идет вниз
+        // Проверяем переход через октаву
+        const noteOrder = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+        const tritone1Idx = noteOrder.findIndex(n => tritone1.startsWith(n));
+        const res1Idx = noteOrder.findIndex(n => resolution1.startsWith(n));
+        if (tritone1Idx < res1Idx) {
+          // Например, C -> B означает переход вниз через октаву
+          res1Octave = octave1 - 1;
+        }
+        // tritone2 - верхний голос, идет вверх
+        const tritone2Idx = noteOrder.findIndex(n => tritone2.startsWith(n));
+        const res2Idx = noteOrder.findIndex(n => resolution2.startsWith(n));
+        if (tritone2Idx > res2Idx) {
+          // Например, B -> C означает переход вверх через октаву
+          res2Octave = (octave2 || octave1) + 1;
+        }
+      } else {
+        // tritone1 - верхний голос, идет вверх
+        const noteOrder = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+        const tritone1Idx = noteOrder.findIndex(n => tritone1.startsWith(n));
+        const res1Idx = noteOrder.findIndex(n => resolution1.startsWith(n));
+        if (tritone1Idx > res1Idx) {
+          res1Octave = octave1 + 1;
+        }
+        // tritone2 - нижний голос, идет вниз
+        const tritone2Idx = noteOrder.findIndex(n => tritone2.startsWith(n));
+        const res2Idx = noteOrder.findIndex(n => resolution2.startsWith(n));
+        if (tritone2Idx < res2Idx) {
+          res2Octave = (octave2 || octave1) - 1;
+        }
       }
     } else {
-      // tritone1 выше tritone2
-      // При разрешении верхняя нота может уйти в верхнюю октаву
-      if (tritone2 === 'B' && resolution2 === 'C') {
-        res2Octave = (octave2 || octave1) + 1; // B4 -> C5
+      // Уменьшенная квинта - голоса сходятся
+      if (tritone1IsLower) {
+        // tritone1 - нижний голос, идет вверх
+        const noteOrder = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+        const tritone1Idx = noteOrder.findIndex(n => tritone1.startsWith(n));
+        const res1Idx = noteOrder.findIndex(n => resolution1.startsWith(n));
+        if (tritone1Idx > res1Idx) {
+          res1Octave = octave1 + 1;
+        }
+        // tritone2 - верхний голос, идет вниз  
+        const tritone2Idx = noteOrder.findIndex(n => tritone2.startsWith(n));
+        const res2Idx = noteOrder.findIndex(n => resolution2.startsWith(n));
+        if (tritone2Idx < res2Idx) {
+          res2Octave = (octave2 || octave1) - 1;
+        }
+      } else {
+        // tritone1 - верхний голос, идет вниз
+        const noteOrder = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+        const tritone1Idx = noteOrder.findIndex(n => tritone1.startsWith(n));
+        const res1Idx = noteOrder.findIndex(n => resolution1.startsWith(n));
+        if (tritone1Idx < res1Idx) {
+          res1Octave = octave1 - 1;
+        }
+        // tritone2 - нижний голос, идет вверх
+        const tritone2Idx = noteOrder.findIndex(n => tritone2.startsWith(n));
+        const res2Idx = noteOrder.findIndex(n => resolution2.startsWith(n));
+        if (tritone2Idx > res2Idx) {
+          res2Octave = (octave2 || octave1) + 1;
+        }
       }
     }
     

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест разрешений тритонов</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+        h2 {
+            margin-bottom: 20px;
+            color: var(--tg-theme-link-color);
+        }
+        .interval-test {
+            margin: 20px 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+        .interval-label {
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .resolution-info {
+            color: var(--tg-theme-hint-color);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Тест разрешений тритонов</h1>
+    
+    <div class="test-section">
+        <h2>Увеличенные кварты (расходящееся разрешение)</h2>
+        
+        <div class="interval-test">
+            <div class="interval-label">C4 → F#4</div>
+            <div class="resolution-info">Разрешается в B3 → G4 (нижний голос вниз, верхний вверх)</div>
+            <div id="aug4-C"></div>
+        </div>
+        
+        <div class="interval-test">
+            <div class="interval-label">F4 → B4</div>
+            <div class="resolution-info">Разрешается в E4 → C5 (нижний голос вниз, верхний вверх)</div>
+            <div id="aug4-F"></div>
+        </div>
+        
+        <div class="interval-test">
+            <div class="interval-label">G4 → C#5</div>
+            <div class="resolution-info">Разрешается в F#4 → D5 (нижний голос вниз, верхний вверх)</div>
+            <div id="aug4-G"></div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Уменьшенные квинты (сходящееся разрешение)</h2>
+        
+        <div class="interval-test">
+            <div class="interval-label">B3 → F4</div>
+            <div class="resolution-info">Разрешается в C4 → E4 (нижний голос вверх, верхний вниз)</div>
+            <div id="dim5-B3"></div>
+        </div>
+        
+        <div class="interval-test">
+            <div class="interval-label">D4 → Ab4</div>
+            <div class="resolution-info">Разрешается в Eb4 → G4 (нижний голос вверх, верхний вниз)</div>
+            <div id="dim5-D"></div>
+        </div>
+        
+        <div class="interval-test">
+            <div class="interval-label">F#4 → C5</div>
+            <div class="resolution-info">Разрешается в G4 → B4 (нижний голос вверх, верхний вниз)</div>
+            <div id="dim5-F#"></div>
+        </div>
+    </div>
+
+    <script src="intervals-data.js"></script>
+    <script src="staff-visualizer.js"></script>
+    <script>
+        const viz = window.staffVisualizer;
+        
+        // Увеличенные кварты
+        document.getElementById('aug4-C').appendChild(
+            viz.createStaffWithResolution('C', 'F#', 'B', 'G', 4, 4)
+        );
+        
+        document.getElementById('aug4-F').appendChild(
+            viz.createStaffWithResolution('F', 'B', 'E', 'C', 4, 4)
+        );
+        
+        document.getElementById('aug4-G').appendChild(
+            viz.createStaffWithResolution('G', 'C#', 'F#', 'D', 4, 5)
+        );
+        
+        // Уменьшенные квинты
+        document.getElementById('dim5-B3').appendChild(
+            viz.createStaffWithResolution('B', 'F', 'C', 'E', 3, 4)
+        );
+        
+        document.getElementById('dim5-D').appendChild(
+            viz.createStaffWithResolution('D', 'Ab', 'Eb', 'G', 4, 4)
+        );
+        
+        document.getElementById('dim5-F#').appendChild(
+            viz.createStaffWithResolution('F#', 'C', 'G', 'B', 4, 5)
+        );
+    </script>
+</body>
+</html>
