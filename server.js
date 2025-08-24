@@ -51,24 +51,14 @@ app.get('/health', (req, res) => {
 });
 
 // Start server
-if (process.env.USE_HTTPS === 'true' && fs.existsSync('cert.pem') && fs.existsSync('key.pem')) {
-  // HTTPS for production (required for Telegram Mini Apps)
-  const httpsOptions = {
-    cert: fs.readFileSync('cert.pem'),
-    key: fs.readFileSync('key.pem')
-  };
-  
-  https.createServer(httpsOptions, app).listen(PORT, () => {
-    console.log(`🌐 WebApp HTTPS server running on port ${PORT}`);
-    console.log(`📱 Access at: https://your-domain.com:${PORT}`);
-  });
-} else {
-  // HTTP for local development
-  app.listen(PORT, () => {
-    console.log(`🌐 WebApp HTTP server running on port ${PORT}`);
+// Always use HTTP - Render provides HTTPS via reverse proxy
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🌐 WebApp server running on port ${PORT}`);
+  if (process.env.RENDER) {
+    console.log(`📱 Running on Render.com`);
+  } else {
     console.log(`📱 Access at: http://localhost:${PORT}`);
-    console.log('⚠️  Note: For production use with Telegram, HTTPS is required');
-  });
-}
+  }
+});
 
 module.exports = app;
