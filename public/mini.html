@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Загрузка...</title>
+    <script src="/telegram-web-app.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--tg-theme-bg-color, #fff);
+            color: var(--tg-theme-text-color, #000);
+            text-align: center;
+        }
+        .loader {
+            margin: 50px auto;
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--tg-theme-button-color, #3b82f6);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .message {
+            margin-top: 20px;
+            font-size: 16px;
+        }
+        .error {
+            color: red;
+            padding: 20px;
+            background: #fee;
+            border-radius: 10px;
+            margin: 20px;
+        }
+        .success {
+            color: green;
+            padding: 20px;
+            background: #efe;
+            border-radius: 10px;
+            margin: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="loader"></div>
+    <div class="message">Загрузка приложения...</div>
+    
+    <script>
+        console.log('[MINI] Page started loading');
+        
+        // Initialize Telegram WebApp immediately
+        if (window.Telegram && window.Telegram.WebApp) {
+            const tg = window.Telegram.WebApp;
+            console.log('[MINI] Telegram WebApp found');
+            
+            try {
+                tg.ready();
+                tg.expand();
+                console.log('[MINI] Telegram WebApp initialized');
+                
+                // Show success and redirect
+                document.querySelector('.message').innerHTML = 'Telegram WebApp загружен! Переход к приложению...';
+                
+                // Small delay then redirect to main app
+                setTimeout(() => {
+                    console.log('[MINI] Redirecting to index.html');
+                    window.location.href = '/index.html';
+                }, 500);
+                
+            } catch (e) {
+                console.error('[MINI] Error:', e);
+                document.querySelector('.loader').style.display = 'none';
+                document.querySelector('.message').innerHTML = '<div class="error">Ошибка инициализации: ' + e.message + '</div>';
+            }
+        } else {
+            console.log('[MINI] No Telegram WebApp, redirecting anyway');
+            document.querySelector('.message').innerHTML = 'Загрузка в режиме браузера...';
+            setTimeout(() => {
+                window.location.href = '/index.html';
+            }, 1000);
+        }
+        
+        // Fallback redirect after 3 seconds if nothing happens
+        setTimeout(() => {
+            if (window.location.pathname === '/mini.html') {
+                console.log('[MINI] Fallback redirect');
+                window.location.href = '/index.html';
+            }
+        }, 3000);
+    </script>
+</body>
+</html>

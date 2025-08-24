@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Музыкальные интервалы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            padding: 10px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin: 20px 0;
+            font-size: 24px;
+        }
+        
+        .category-section {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .category-btn {
+            width: 100%;
+            padding: 15px;
+            margin: 8px 0;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            background: white;
+            color: #3498db;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .category-btn:active {
+            background: #3498db;
+            color: white;
+            transform: scale(0.98);
+        }
+        
+        .category-btn.selected {
+            background: #3498db;
+            color: white;
+        }
+        
+        .mode-section {
+            display: flex;
+            gap: 10px;
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #9b59b6;
+            border-radius: 8px;
+            background: white;
+            color: #9b59b6;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .mode-btn.active {
+            background: #9b59b6;
+            color: white;
+        }
+        
+        .start-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            transition: transform 0.2s;
+        }
+        
+        .start-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .game-screen {
+            display: none;
+        }
+        
+        .game-screen.active {
+            display: block;
+        }
+        
+        .score-bar {
+            display: flex;
+            justify-content: space-around;
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .play-btn {
+            width: 100%;
+            padding: 20px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            margin: 15px 0;
+            cursor: pointer;
+        }
+        
+        .play-btn:active {
+            background: #229954;
+        }
+        
+        .answer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .answer-btn {
+            padding: 15px;
+            border: 2px solid #34495e;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .answer-btn:active {
+            background: #ecf0f1;
+        }
+        
+        .back-btn {
+            width: 100%;
+            padding: 15px;
+            background: #95a5a6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .error-msg {
+            background: #e74c3c;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Main Menu -->
+        <div id="main-menu" class="menu-screen">
+            <h1>🎵 Тренировка интервалов</h1>
+            
+            <div class="category-section">
+                <h3>Выберите категорию:</h3>
+                <button class="category-btn" data-category="basic">🎹 Базовые интервалы</button>
+                <button class="category-btn" data-category="all">🌟 Все интервалы</button>
+            </div>
+            
+            <div class="mode-section">
+                <button class="mode-btn active" data-mode="harmonic">Гармонический</button>
+                <button class="mode-btn" data-mode="melodic">Мелодический</button>
+            </div>
+            
+            <button class="start-btn" onclick="startGame()">
+                🎮 Начать тренировку
+            </button>
+        </div>
+        
+        <!-- Game Screen -->
+        <div id="game-screen" class="game-screen">
+            <div class="score-bar">
+                <span>✅ Правильно: <span id="correct">0</span></span>
+                <span>❌ Ошибки: <span id="wrong">0</span></span>
+            </div>
+            
+            <button class="play-btn" onclick="playInterval()">
+                🔊 Воспроизвести интервал
+            </button>
+            
+            <div id="answer-grid" class="answer-grid hidden">
+                <button class="answer-btn" onclick="checkAnswer('m2')">м2<br>Малая секунда</button>
+                <button class="answer-btn" onclick="checkAnswer('M2')">б2<br>Большая секунда</button>
+                <button class="answer-btn" onclick="checkAnswer('m3')">м3<br>Малая терция</button>
+                <button class="answer-btn" onclick="checkAnswer('M3')">б3<br>Большая терция</button>
+            </div>
+            
+            <div id="result" class="hidden"></div>
+            
+            <button class="back-btn" onclick="backToMenu()">
+                ⬅️ Вернуться в меню
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        // Simple standalone version without external dependencies
+        console.log('[STANDALONE] App loaded');
+        
+        let gameState = {
+            category: null,
+            mode: 'harmonic',
+            correctCount: 0,
+            wrongCount: 0,
+            currentInterval: null
+        };
+        
+        // Audio context for sound generation
+        let audioContext = null;
+        
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+        
+        // Category selection
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                gameState.category = this.dataset.category;
+            });
+        });
+        
+        // Mode selection
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                gameState.mode = this.dataset.mode;
+            });
+        });
+        
+        function startGame() {
+            if (!gameState.category) {
+                alert('Пожалуйста, выберите категорию');
+                return;
+            }
+            
+            console.log('[STANDALONE] Starting game with category:', gameState.category);
+            
+            // Initialize audio
+            initAudio();
+            
+            // Switch screens
+            document.getElementById('main-menu').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('active');
+            
+            // Generate first interval
+            generateInterval();
+        }
+        
+        function generateInterval() {
+            // Simple interval generation
+            const intervals = ['m2', 'M2', 'm3', 'M3'];
+            gameState.currentInterval = intervals[Math.floor(Math.random() * intervals.length)];
+            console.log('[STANDALONE] Generated interval:', gameState.currentInterval);
+            
+            // Reset UI
+            document.getElementById('answer-grid').classList.add('hidden');
+            document.getElementById('result').classList.add('hidden');
+        }
+        
+        function playInterval() {
+            console.log('[STANDALONE] Playing interval:', gameState.currentInterval);
+            
+            if (!audioContext) {
+                initAudio();
+            }
+            
+            // Simple beep sounds for testing
+            playTone(440, 0.5); // A4
+            
+            if (gameState.mode === 'melodic') {
+                setTimeout(() => {
+                    playTone(getSecondFrequency(), 0.5);
+                }, 600);
+            } else {
+                playTone(getSecondFrequency(), 0.5);
+            }
+            
+            // Show answer buttons
+            setTimeout(() => {
+                document.getElementById('answer-grid').classList.remove('hidden');
+            }, 1000);
+        }
+        
+        function playTone(frequency, duration) {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        function getSecondFrequency() {
+            // Simple frequency calculation for testing
+            const intervals = {
+                'm2': 466.16,  // A#4
+                'M2': 493.88,  // B4
+                'm3': 523.25,  // C5
+                'M3': 554.37   // C#5
+            };
+            return intervals[gameState.currentInterval] || 493.88;
+        }
+        
+        function checkAnswer(answer) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.classList.remove('hidden');
+            
+            if (answer === gameState.currentInterval) {
+                resultDiv.innerHTML = '<div style="color: green; font-size: 20px;">✅ Правильно!</div>';
+                gameState.correctCount++;
+            } else {
+                resultDiv.innerHTML = '<div style="color: red; font-size: 20px;">❌ Неправильно</div>';
+                gameState.wrongCount++;
+            }
+            
+            // Update score
+            document.getElementById('correct').textContent = gameState.correctCount;
+            document.getElementById('wrong').textContent = gameState.wrongCount;
+            
+            // Generate next interval after delay
+            setTimeout(() => {
+                generateInterval();
+            }, 2000);
+        }
+        
+        function backToMenu() {
+            document.getElementById('game-screen').classList.remove('active');
+            document.getElementById('main-menu').classList.remove('hidden');
+        }
+        
+        // Initialize on load
+        window.addEventListener('load', () => {
+            console.log('[STANDALONE] Page fully loaded');
+            
+            // Try to initialize Telegram WebApp if available
+            if (window.Telegram && window.Telegram.WebApp) {
+                try {
+                    const tg = window.Telegram.WebApp;
+                    tg.ready();
+                    tg.expand();
+                    console.log('[STANDALONE] Telegram WebApp initialized');
+                } catch (e) {
+                    console.log('[STANDALONE] Telegram WebApp init failed, continuing anyway:', e);
+                }
+            } else {
+                console.log('[STANDALONE] No Telegram WebApp, running in browser mode');
+            }
+        });
+    </script>
+</body>
+</html>

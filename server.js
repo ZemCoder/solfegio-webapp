@@ -4,17 +4,45 @@ const https = require('https');
 const fs = require('fs');
 
 const app = express();
-const PORT = process.env.WEBAPP_PORT || 3000;
+const PORT = process.env.PORT || process.env.WEBAPP_PORT || 3000;
 
 // Serve static files
 app.use(express.static(path.join(__dirname, 'public')));
 
 // CORS headers for Telegram
 app.use((req, res, next) => {
+  // Log all requests
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url} from ${req.headers['user-agent']}`);
+  
   res.header('Access-Control-Allow-Origin', '*');
   res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, X-Requested-With');
+  res.header('Access-Control-Allow-Credentials', 'true');
+  
+  // Skip warning headers
+  res.header('ngrok-skip-browser-warning', 'true');
+  res.header('X-Frame-Options', 'ALLOWALL');
+  
+  // Cache control for debugging
+  res.header('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.header('Pragma', 'no-cache');
+  res.header('Expires', '0');
+  
   next();
+});
+
+// Explicit root route with mobile detection
+app.get('/', (req, res) => {
+  const userAgent = req.headers['user-agent'] || '';
+  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+  
+  if (isMobile) {
+    console.log('[ROOT] Mobile detected, serving simple-app.html');
+    res.sendFile(path.join(__dirname, 'public', 'simple-app.html'));
+  } else {
+    console.log('[ROOT] Desktop detected, serving index.html');
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  }
 });
 
 // Health check

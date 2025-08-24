@@ -1,7 +1,10 @@
 node_modules/
 *.log
 .env
+.env.local
 cert.pem
 key.pem
 ngrok
+cloudflared
 .DS_Store
+npm-debug.log*

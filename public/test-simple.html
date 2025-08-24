@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Simple</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            text-align: center;
+        }
+        .status {
+            padding: 20px;
+            margin: 10px;
+            border-radius: 10px;
+            background: #f0f0f0;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>Simple Test Page</h1>
+    <div id="status" class="status">Loading...</div>
+    
+    <script>
+        const status = document.getElementById('status');
+        
+        // Test 1: Page loaded
+        status.innerHTML = '✅ Page loaded successfully!<br>';
+        status.className = 'status success';
+        
+        // Test 2: JavaScript works
+        status.innerHTML += '✅ JavaScript is working!<br>';
+        
+        // Test 3: Telegram WebApp
+        setTimeout(() => {
+            if (window.Telegram && window.Telegram.WebApp) {
+                status.innerHTML += '✅ Telegram WebApp API found!<br>';
+                
+                try {
+                    const tg = window.Telegram.WebApp;
+                    tg.ready();
+                    tg.expand();
+                    status.innerHTML += '✅ Telegram WebApp initialized!<br>';
+                    status.innerHTML += 'Platform: ' + tg.platform + '<br>';
+                    status.innerHTML += 'Version: ' + tg.version + '<br>';
+                } catch (e) {
+                    status.innerHTML += '❌ Error initializing: ' + e.message + '<br>';
+                }
+            } else {
+                status.innerHTML += '⚠️ Telegram WebApp API not found (normal in browser)<br>';
+            }
+            
+            // Test 4: Server connection
+            fetch('/health')
+                .then(r => r.json())
+                .then(data => {
+                    status.innerHTML += '✅ Server connection OK: ' + JSON.stringify(data) + '<br>';
+                })
+                .catch(e => {
+                    status.innerHTML += '❌ Server error: ' + e.message + '<br>';
+                });
+        }, 100);
+    </script>
+</body>
+</html>

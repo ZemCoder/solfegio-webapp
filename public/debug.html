@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="ngrok-skip-browser-warning" content="true">
+    <title>Debug - Telegram WebApp</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            padding: 20px;
+            background: var(--tg-theme-bg-color, #fff);
+            color: var(--tg-theme-text-color, #000);
+        }
+        .info-block {
+            background: var(--tg-theme-secondary-bg-color, #f5f5f5);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        .success { color: green; }
+        .error { color: red; }
+        .warning { color: orange; }
+        pre {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Диагностика WebApp</h1>
+    
+    <div class="info-block">
+        <h3>1. Telegram WebApp API</h3>
+        <div id="tg-status"></div>
+    </div>
+    
+    <div class="info-block">
+        <h3>2. Данные пользователя</h3>
+        <pre id="user-data"></pre>
+    </div>
+    
+    <div class="info-block">
+        <h3>3. Параметры темы</h3>
+        <pre id="theme-data"></pre>
+    </div>
+    
+    <div class="info-block">
+        <h3>4. Платформа</h3>
+        <pre id="platform-data"></pre>
+    </div>
+    
+    <div class="info-block">
+        <h3>5. Тест загрузки ресурсов</h3>
+        <div id="resource-test"></div>
+    </div>
+    
+    <div class="info-block">
+        <h3>6. Тест API сервера</h3>
+        <div id="api-test"></div>
+    </div>
+
+    <script>
+        // Wait for page load
+        window.addEventListener('load', () => {
+            console.log('Page loaded, starting diagnostics...');
+            
+            // 1. Check Telegram WebApp
+            const tgStatus = document.getElementById('tg-status');
+            if (typeof window.Telegram !== 'undefined' && window.Telegram.WebApp) {
+                const tg = window.Telegram.WebApp;
+                tgStatus.innerHTML = '<span class="success">✅ Telegram WebApp API доступен</span>';
+                
+                // Initialize
+                try {
+                    tg.ready();
+                    tg.expand();
+                    tgStatus.innerHTML += '<br><span class="success">✅ Инициализация успешна</span>';
+                } catch (e) {
+                    tgStatus.innerHTML += '<br><span class="error">❌ Ошибка инициализации: ' + e.message + '</span>';
+                }
+                
+                // 2. User data
+                const userData = document.getElementById('user-data');
+                userData.textContent = JSON.stringify({
+                    initData: tg.initData ? 'Present (' + tg.initData.length + ' chars)' : 'Missing',
+                    initDataUnsafe: tg.initDataUnsafe,
+                    version: tg.version,
+                    platform: tg.platform,
+                    colorScheme: tg.colorScheme,
+                    isExpanded: tg.isExpanded,
+                    viewportHeight: tg.viewportHeight,
+                    viewportStableHeight: tg.viewportStableHeight
+                }, null, 2);
+                
+                // 3. Theme data
+                const themeData = document.getElementById('theme-data');
+                themeData.textContent = JSON.stringify(tg.themeParams, null, 2);
+                
+            } else {
+                tgStatus.innerHTML = '<span class="error">❌ Telegram WebApp API не найден</span>';
+                document.getElementById('user-data').textContent = 'N/A - WebApp API not available';
+                document.getElementById('theme-data').textContent = 'N/A - WebApp API not available';
+            }
+            
+            // 4. Platform info
+            const platformData = document.getElementById('platform-data');
+            platformData.textContent = JSON.stringify({
+                userAgent: navigator.userAgent,
+                platform: navigator.platform,
+                vendor: navigator.vendor,
+                language: navigator.language,
+                onLine: navigator.onLine,
+                cookieEnabled: navigator.cookieEnabled,
+                screenWidth: screen.width,
+                screenHeight: screen.height,
+                windowWidth: window.innerWidth,
+                windowHeight: window.innerHeight
+            }, null, 2);
+            
+            // 5. Resource loading test
+            const resourceTest = document.getElementById('resource-test');
+            
+            // Test CSS loading
+            const testCSS = () => {
+                return new Promise((resolve) => {
+                    const link = document.createElement('link');
+                    link.rel = 'stylesheet';
+                    link.href = 'styles.css?t=' + Date.now();
+                    link.onload = () => resolve(true);
+                    link.onerror = () => resolve(false);
+                    document.head.appendChild(link);
+                });
+            };
+            
+            // Test JS loading
+            const testJS = () => {
+                return new Promise((resolve) => {
+                    const script = document.createElement('script');
+                    script.src = 'intervals-data.js?t=' + Date.now();
+                    script.onload = () => resolve(true);
+                    script.onerror = () => resolve(false);
+                    document.head.appendChild(script);
+                });
+            };
+            
+            Promise.all([testCSS(), testJS()]).then(([cssOk, jsOk]) => {
+                resourceTest.innerHTML = 
+                    (cssOk ? '<span class="success">✅ CSS загружается</span>' : '<span class="error">❌ CSS не загружается</span>') +
+                    '<br>' +
+                    (jsOk ? '<span class="success">✅ JavaScript загружается</span>' : '<span class="error">❌ JavaScript не загружается</span>');
+            });
+            
+            // 6. API test
+            const apiTest = document.getElementById('api-test');
+            fetch('/health')
+                .then(r => r.json())
+                .then(data => {
+                    apiTest.innerHTML = '<span class="success">✅ Сервер отвечает: ' + JSON.stringify(data) + '</span>';
+                })
+                .catch(e => {
+                    apiTest.innerHTML = '<span class="error">❌ Ошибка подключения к серверу: ' + e.message + '</span>';
+                });
+        });
+        
+        // Log all errors
+        window.addEventListener('error', (e) => {
+            console.error('Global error:', e);
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'info-block';
+            errorDiv.innerHTML = '<h3 class="error">Ошибка!</h3><pre>' + e.message + '\n' + e.filename + ':' + e.lineno + '</pre>';
+            document.body.appendChild(errorDiv);
+        });
+    </script>
+</body>
+</html>

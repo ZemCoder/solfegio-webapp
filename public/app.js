@@ -1,9 +1,43 @@
-// Telegram WebApp integration
-const tg = window.Telegram.WebApp;
+// Add immediate logging
+console.log('[APP.JS] Script loaded at', new Date().toISOString());
 
-// Initialize Telegram WebApp
-tg.ready();
-tg.expand();
+// Telegram WebApp integration with error handling
+let tg = null;
+try {
+  if (window.Telegram && window.Telegram.WebApp) {
+    tg = window.Telegram.WebApp;
+    console.log('[APP.JS] Telegram WebApp found');
+    
+    // Initialize Telegram WebApp
+    tg.ready();
+    tg.expand();
+    console.log('[APP.JS] Telegram WebApp initialized');
+  } else {
+    console.error('[APP.JS] Telegram WebApp not found!');
+    // Create fallback
+    tg = {
+      ready: () => {},
+      expand: () => {},
+      enableClosingConfirmation: () => {},
+      showAlert: (msg) => alert(msg),
+      themeParams: {},
+      initData: '',
+      initDataUnsafe: {}
+    };
+  }
+} catch (e) {
+  console.error('[APP.JS] Error initializing Telegram WebApp:', e);
+  // Create fallback
+  tg = {
+    ready: () => {},
+    expand: () => {},
+    enableClosingConfirmation: () => {},
+    showAlert: (msg) => alert(msg),
+    themeParams: {},
+    initData: '',
+    initDataUnsafe: {}
+  };
+}
 
 // Enable closing confirmation
 tg.enableClosingConfirmation();
